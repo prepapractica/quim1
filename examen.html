@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PrepaPráctica | Química I - Examen de Práctica</title>
+  <link rel="stylesheet" href="styles.css">
+  <!-- Librería html2pdf para descarga directa de PDF tamaño carta + soporte nativo de impresión -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body>
+  <div id="header-mount"></div>
+
+  <main>
+    <section class="hero no-print" id="exam-intro">
+      <h1>📝 Examen de Práctica Integrador — Química I</h1>
+      <p>Este examen selecciona automáticamente <strong>25 preguntas aleatorias</strong> (5 preguntas de cada uno de los 5 temas del curso). Al finalizar, obtendrás tu calificación y un <strong>reporte en formato PDF tamaño carta</strong> con el desglose de cada pregunta, tu resultado, la respuesta correcta y el tema específico que debes repasar.</p>
+      
+      <div class="exam-header-form">
+        <div>
+          <label style="font-weight:600; font-size:0.9rem; display:block; margin-bottom:0.3rem;">Nombre completo del alumno:</label>
+          <input type="text" id="student-name" class="fill-input" style="max-width:100%; margin-bottom:0;" placeholder="Ej. Sofía Hernández López">
+        </div>
+        <div>
+          <label style="font-weight:600; font-size:0.9rem; display:block; margin-bottom:0.3rem;">Grupo / Matrícula (opcional):</label>
+          <input type="text" id="student-group" class="fill-input" style="max-width:100%; margin-bottom:0;" placeholder="Ej. 102-B">
+        </div>
+      </div>
+
+      <div style="margin-top:1rem; display:flex; gap:0.8rem; flex-wrap:wrap;">
+        <button type="button" class="btn btn-secondary" onclick="startExam()">🚀 Generar e Iniciar Examen Aleatorio</button>
+      </div>
+    </section>
+
+    <div id="ref-mount"></div>
+
+    <!-- Sección activa del examen -->
+    <section id="exam-active-section" style="display:none;">
+      <div id="exam-questions-container"></div>
+      <div style="margin-top:2rem; text-align:center;" class="no-print">
+        <button type="button" class="btn btn-primary" style="font-size:1.05rem; padding:0.85rem 2rem;" onclick="gradeExam()">✅ Finalizar y Evaluar Examen</button>
+      </div>
+    </section>
+
+    <!-- Sección aparte de resultados y reporte PDF tamaño carta -->
+    <section id="exam-results-section" class="subtopic-block" style="display:none;">
+      <div class="no-print" style="background:#eff6ff; border:1px solid #bfdbfe; padding:1rem; border-radius:10px; margin-bottom:1.5rem; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.8rem;">
+        <div>
+          <strong>📄 Reporte Listo:</strong> Descarga tu reporte oficial en PDF tamaño carta o imprímelo directamente.
+        </div>
+        <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+          <button type="button" class="btn btn-secondary" onclick="downloadLetterPDF()">⬇️ Descargar Reporte PDF (Tamaño Carta)</button>
+          <button type="button" class="btn btn-outline" onclick="window.print()">🖨️ Imprimir / Guardar PDF</button>
+          <button type="button" class="btn btn-primary" onclick="startExam()">🔄 Nuevo Examen Aleatorio</button>
+        </div>
+      </div>
+
+      <!-- Área imprimible / exportable a PDF Carta -->
+      <div id="pdf-report-content" style="padding: 0.5rem;">
+        <div style="border-bottom: 3px solid #1e3a8a; padding-bottom: 0.8rem; margin-bottom: 1rem; display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:0.5rem;">
+          <div>
+            <h2 style="color:#1e3a8a; font-size:1.4rem; margin:0;">PrepaPráctica — Reporte de Resultados de Química I</h2>
+            <p style="color:#64748b; font-size:0.9rem; margin:0.2rem 0 0;">Evaluación Diagnóstica Aleatoria (5 reactivos por módulo)</p>
+          </div>
+          <div style="text-align:right; font-size:0.85rem; color:#334155;">
+            <div><strong>Fecha:</strong> <span id="rep-date"></span></div>
+            <div><strong>Alumno:</strong> <span id="rep-student"></span></div>
+            <div><strong>Grupo:</strong> <span id="rep-group"></span></div>
+          </div>
+        </div>
+
+        <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:0.8rem; margin-bottom:1.2rem; background:#f8fafc; padding:0.9rem; border:1px solid #cbd5e1; border-radius:8px;">
+          <div>
+            <span style="font-size:0.8rem; color:#64748b; display:block;">Aciertos Totales</span>
+            <strong style="font-size:1.25rem; color:#1e3a8a;" id="rep-score-raw">0 / 25</strong>
+          </div>
+          <div>
+            <span style="font-size:0.8rem; color:#64748b; display:block;">Calificación (Escala 100)</span>
+            <strong style="font-size:1.25rem; color:#0d9488;" id="rep-score-pct">0%</strong>
+          </div>
+          <div>
+            <span style="font-size:0.8rem; color:#64748b; display:block;">Temas a Reforzar</span>
+            <strong style="font-size:0.95rem; color:#dc2626;" id="rep-weak-topics">Ninguno</strong>
+          </div>
+        </div>
+
+        <table class="report-table">
+          <thead>
+            <tr>
+              <th style="width:5%;">#</th>
+              <th style="width:35%;">Pregunta</th>
+              <th style="width:18%;">Tu Respuesta</th>
+              <th style="width:10%;">Resultado</th>
+              <th style="width:16%;">Respuesta Correcta</th>
+              <th style="width:16%;">Tema / Subtema a Repasar</th>
+            </tr>
+          </thead>
+          <tbody id="rep-table-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    document.getElementById('header-mount').innerHTML = renderNavbar('examen.html');
+    document.getElementById('ref-mount').innerHTML = renderPeriodicReference();
+
+    let currentExamQuestions = [];
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startExam() {
+      currentExamQuestions = [];
+      MODULES_DATA.forEach(mod => {
+        // Gather all questions in this module with subtopic metadata
+        let pool = [];
+        mod.subtopics.forEach(st => {
+          st.exercises.forEach(ex => {
+            pool.push({
+              ...ex,
+              moduleTitle: mod.title,
+              subtopicTitle: st.title
+            });
+          });
+        });
+        // Pick 5 random questions per module
+        const chosen = shuffleArray(pool).slice(0, 5);
+        currentExamQuestions.push(...chosen);
+      });
+
+      renderExamQuestions();
+      document.getElementById('exam-results-section').style.display = 'none';
+      document.getElementById('exam-active-section').style.display = 'block';
+      document.getElementById('exam-active-section').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function renderExamQuestions() {
+      const container = document.getElementById('exam-questions-container');
+      let html = '';
+      currentExamQuestions.forEach((q, idx) => {
+        const typeLabel = q.type === 'mc' ? 'Opción Múltiple' : (q.type === 'fill' ? 'Completar' : 'Ordenar');
+        html += `<div class="subtopic-block" style="margin-bottom:1.2rem;">
+          <span class="exercise-type-tag">Pregunta ${idx + 1} de 25 • ${q.moduleTitle} (${typeLabel})</span>
+          <div class="exercise-q">${formatChemText(q.question)}</div>`;
+
+        if (q.type === 'mc') {
+          html += `<div class="mc-options">`;
+          q.options.forEach(opt => {
+            html += `<label class="mc-option">
+              <input type="radio" name="exam-opt-${idx}" value="${opt.replace(/"/g, '&quot;')}">
+              <span>${formatChemText(opt)}</span>
+            </label>`;
+          });
+          html += `</div>`;
+        } else if (q.type === 'fill') {
+          html += `<input type="text" class="fill-input" id="exam-input-${idx}" placeholder="Escribe tu respuesta..." autocomplete="off">`;
+        } else if (q.type === 'order') {
+          html += `<ul class="order-list" id="exam-list-${idx}">`;
+          shuffleArray(q.items).forEach(item => {
+            html += `<li class="order-item" draggable="true" data-value="${item.replace(/"/g, '&quot;')}">
+              <span>${formatChemText(item)}</span>
+              <div class="order-controls">
+                <button type="button" class="order-btn" onclick="moveOrderItem(this, -1)">▲</button>
+                <button type="button" class="order-btn" onclick="moveOrderItem(this, 1)">▼</button>
+              </div>
+            </li>`;
+          });
+          html += `</ul>`;
+        }
+        html += `</div>`;
+      });
+
+      container.innerHTML = html;
+      enableDragAndDrop();
+    }
+
+    function gradeExam() {
+      let score = 0;
+      const tbody = document.getElementById('rep-table-body');
+      tbody.innerHTML = '';
+      const weakSet = new Set();
+
+      currentExamQuestions.forEach((q, idx) => {
+        let userAnsDisplay = '(Sin responder)';
+        let correctAnsDisplay = '';
+        let isCorrect = false;
+
+        if (q.type === 'mc') {
+          const sel = document.querySelector(`input[name="exam-opt-${idx}"]:checked`);
+          if (sel) {
+            userAnsDisplay = sel.value;
+            isCorrect = sel.value === q.answer;
+          }
+          correctAnsDisplay = q.answer;
+        } else if (q.type === 'fill') {
+          const val = document.getElementById(`exam-input-${idx}`).value.trim();
+          if (val) {
+            userAnsDisplay = val;
+            isCorrect = q.answer.some(a => normalizeStr(a) === normalizeStr(val));
+          }
+          correctAnsDisplay = q.answer[0];
+        } else if (q.type === 'order') {
+          const items = Array.from(document.querySelectorAll(`#exam-list-${idx} .order-item`)).map(li => li.dataset.value);
+          userAnsDisplay = items.map((x, i) => `${i + 1}. ${x}`).join(' → ');
+          correctAnsDisplay = q.answer.map((x, i) => `${i + 1}. ${x}`).join(' → ');
+          isCorrect = items.length === q.answer.length && items.every((v, i) => v === q.answer[i]);
+        }
+
+        if (isCorrect) {
+          score++;
+        } else {
+          weakSet.add(q.subtopicTitle);
+        }
+
+        const rowHtml = `
+          <tr>
+            <td><strong>${idx + 1}</strong></td>
+            <td>${formatChemText(q.question)}</td>
+            <td>${formatChemText(userAnsDisplay)}</td>
+            <td class="${isCorrect ? 'status-ok' : 'status-bad'}">${isCorrect ? '✔ Correcta' : '✘ Incorrecta'}</td>
+            <td>${formatChemText(correctAnsDisplay)}</td>
+            <td>${isCorrect ? '<span style="color:#16a34a;">Dominado</span>' : `<strong>${q.moduleTitle}</strong><br><small>${q.subtopicTitle}</small>`}</td>
+          </tr>
+        `;
+        tbody.innerHTML += rowHtml;
+      });
+
+      const studentName = document.getElementById('student-name').value.trim() || 'Estudiante de Química I';
+      const studentGroup = document.getElementById('student-group').value.trim() || 'General';
+      const today = new Date().toLocaleDateString('es-MX', { year: 'numeric', month: 'long', day: 'numeric' });
+      const pct = Math.round((score / currentExamQuestions.length) * 100);
+
+      document.getElementById('rep-date').textContent = today;
+      document.getElementById('rep-student').textContent = studentName;
+      document.getElementById('rep-group').textContent = studentGroup;
+      document.getElementById('rep-score-raw').textContent = `${score} / ${currentExamQuestions.length}`;
+      document.getElementById('rep-score-pct').textContent = `${pct}%`;
+      document.getElementById('rep-weak-topics').textContent = weakSet.size > 0
+        ? `${weakSet.size} subtema(s) detectado(s)`
+        : '¡Excelente! Todo dominado';
+
+      document.getElementById('exam-active-section').style.display = 'none';
+      document.getElementById('exam-results-section').style.display = 'block';
+      document.getElementById('exam-results-section').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function downloadLetterPDF() {
+      const element = document.getElementById('pdf-report-content');
+      const studentName = (document.getElementById('student-name').value.trim() || 'Alumno').replace(/\s+/g, '_');
+      const opt = {
+        margin:       [0.5, 0.5, 0.5, 0.5],
+        filename:     `Reporte_Quimica1_${studentName}.pdf`,
+        image:        { type: 'jpeg', quality: 0.98 },
+        html2canvas:  { scale: 2, useCORS: true },
+        jsPDF:        { unit: 'in', format: 'letter', orientation: 'portrait' },
+        pagebreak:    { mode: ['avoid-all', 'css', 'legacy'] }
+      };
+
+      if (typeof html2pdf !== 'undefined') {
+        html2pdf().set(opt).from(element).save();
+      } else {
+        window.print();
+      }
+    }
+  </script>
+</body>
+</html>

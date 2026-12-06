@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PrepaPráctica | Química I - Panel Principal</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="header-mount"></div>
+
+  <main>
+    <section class="hero">
+      <h1>Bienvenido a PrepaPráctica: Química I</h1>
+      <p>Plataforma interactiva de entrenamiento y dominio conceptual. Practica cada subtema con ejercicios de opción múltiple, completar y ordenar, apóyate en las pistas guiadas y pon a prueba tus conocimientos en el Examen de Práctica con reporte en PDF.</p>
+      
+      <div style="margin-top: 1.5rem; background: #f1f5f9; padding: 1.2rem; border-radius: 12px;">
+        <div class="progress-meta" style="margin-bottom:0.4rem;">
+          <span style="color: var(--primary); font-size: 1rem;">📊 Progreso Global del Curso</span>
+          <span id="global-stats-text">0 / 0 ejercicios (0%)</span>
+        </div>
+        <div class="progress-bar-wrap" style="height: 14px;">
+          <div class="progress-bar-fill" id="global-progress-bar"></div>
+        </div>
+        <div style="margin-top: 1rem; display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: space-between; align-items: center;">
+          <a href="examen.html" class="btn btn-secondary">📝 Ir al Examen de Práctica (25 preguntas aleatorias)</a>
+          <button type="button" class="btn btn-danger" onclick="resetAllProgress()">🗑️ Reiniciar progreso</button>
+        </div>
+      </div>
+    </section>
+
+    <h2 style="color: var(--primary); margin-bottom: 0.5rem;">Módulos de Estudio y Tracker por Tema</h2>
+    <p style="color: var(--muted); margin-bottom: 1rem;">Selecciona un módulo para practicar sus subtemas. Tu avance se guarda automáticamente en este navegador.</p>
+
+    <div class="tracker-grid" id="modules-tracker-grid"></div>
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    document.getElementById('header-mount').innerHTML = renderNavbar('index.html');
+
+    let totalAll = 0;
+    let solvedAll = 0;
+    const grid = document.getElementById('modules-tracker-grid');
+
+    MODULES_DATA.forEach(mod => {
+      const stats = getModuleStats(mod);
+      totalAll += stats.total;
+      solvedAll += stats.solved;
+
+      const subList = mod.subtopics.map(s => `<li style="font-size:0.83rem; color:var(--muted); margin-left:1.1rem;">${s.title}</li>`).join('');
+
+      grid.innerHTML += `
+        <article class="module-card">
+          <div>
+            <h3>${mod.title}</h3>
+            <p>${mod.description}</p>
+            <ul style="margin-bottom: 1rem;">${subList}</ul>
+          </div>
+          <div>
+            <div class="progress-bar-wrap">
+              <div class="progress-bar-fill" style="width: ${stats.pct}%"></div>
+            </div>
+            <div class="progress-meta">
+              <span>${stats.solved} / ${stats.total} ejercicios</span>
+              <span>${stats.pct}% completado</span>
+            </div>
+            <a href="${mod.file}" class="btn btn-primary" style="width:100%;">Practicar módulo →</a>
+          </div>
+        </article>
+      `;
+    });
+
+    const globalPct = totalAll > 0 ? Math.round((solvedAll / totalAll) * 100) : 0;
+    document.getElementById('global-stats-text').textContent = `${solvedAll} / ${totalAll} ejercicios completados (${globalPct}%)`;
+    document.getElementById('global-progress-bar').style.width = `${globalPct}%`;
+  </script>
+</body>
+</html>
