@@ -1,0 +1,15 @@
+[
+  {
+    "ID": "001",
+    "Nombre": "2,3-dimetilhexano",
+    "Familia o tipo": "Alcano",
+    "imagen": "001.png"
+  },
+  ...
+  {
+    "ID": "035",
+    "Nombre": "2,2-difluoropropano",
+    "Familia o tipo": "Haluro",
+    "imagen": "035.png"
+  }
+]
