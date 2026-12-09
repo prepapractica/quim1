@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PrepaPráctica | Química Orgánica - Práctica por Secciones</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .selector-panel {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 1.3rem 1.5rem;
+      margin-bottom: 1.8rem;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+    .selector-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 0.9rem;
+    }
+    .selector-header h2 {
+      font-size: 1.1rem;
+      color: var(--primary);
+      margin: 0;
+    }
+    .family-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+    }
+    .family-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.42rem 0.85rem;
+      border-radius: 999px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #334155;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s ease;
+    }
+    .family-chip input {
+      accent-color: var(--primary);
+      width: 1rem;
+      height: 1rem;
+      cursor: pointer;
+    }
+    .family-chip.checked {
+      background: #eff6ff;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .sections-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(440px, 1fr));
+      gap: 1.5rem;
+      align-items: start;
+    }
+    @media (max-width: 520px) {
+      .sections-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .practice-section {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+    }
+    .section-badge {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      padding: 0.25rem 0.65rem;
+      border-radius: 6px;
+      margin-bottom: 0.5rem;
+    }
+    .badge-sec1 { background: #dbeafe; color: #1e40af; }
+    .badge-sec2 { background: #ccfbf1; color: #0f766e; }
+
+    .section-title {
+      font-size: 1.25rem;
+      color: #0f172a;
+      margin-bottom: 0.35rem;
+    }
+    .section-sub {
+      font-size: 0.9rem;
+      color: #64748b;
+      margin-bottom: 1rem;
+    }
+    .stat-pill-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f1f5f9;
+      padding: 0.55rem 0.9rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 1rem;
+    }
+    .chem-img-box {
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 1rem;
+      margin-bottom: 1.1rem;
+      text-align: center;
+      min-height: 210px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+    .chem-img-box img {
+      max-width: 100%;
+      max-height: 210px;
+      object-fit: contain;
+      display: block;
+    }
+    .chem-img-id {
+      margin-top: 0.5rem;
+      font-size: 0.78rem;
+      color: #64748b;
+      font-weight: 600;
+    }
+    .btn-next {
+      background: #0f172a;
+      color: #ffffff;
+    }
+    .btn-next:hover {
+      background: #334155;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-container">
+      <a href="index.html" class="brand">
+        ⚛️ PrepaPráctica <span class="badge">Química I</span>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html">Inicio y Progreso</a>
+        <a href="tema1.html">1. Modelos</a>
+        <a href="tema2.html">2. Estructura</a>
+        <a href="tema3.html">3. Tabla Periódica</a>
+        <a href="tema4.html">4. Electrones</a>
+        <a href="tema5.html">5. Enlace</a>
+        <a href="compuestos_organicos.html" class="active">6. Química Orgánica</a>
+        <a href="examen.html" class="exam-link">Examen de Práctica</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>🧪 Práctica de Compuestos Orgánicos</h1>
+      <p>Selecciona las familias o tipos de compuestos que deseas estudiar y practica de forma continua con reactivos aleatorios sin repetición inmediata cargados desde <code>base_comporg.json</code>.</p>
+    </section>
+
+    <!-- Panel de selección de tipos de compuestos (dinámico según la base de datos JSON) -->
+    <section class="selector-panel">
+      <div class="selector-header">
+        <h2>🎯 Selecciona los tipos de compuestos a practicar (<span id="pool-count">0</span> disponibles)</h2>
+        <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
+          <button type="button" class="btn btn-outline" style="padding:0.35rem 0.75rem; font-size:0.83rem;" onclick="toggleAllFamilies(true)">Seleccionar todos</button>
+          <button type="button" class="btn btn-outline" style="padding:0.35rem 0.75rem; font-size:0.83rem;" onclick="toggleAllFamilies(false)">Limpiar selección</button>
+        </div>
+      </div>
+      <div class="family-chips" id="family-chips-container">
+        <span style="color:#64748b; font-size:0.9rem;">Cargando categorías desde <code>base_comporg.json</code>...</span>
+      </div>
+    </section>
+
+    <!-- Dos secciones independientes de práctica -->
+    <div class="sections-grid">
+
+      <!-- SECCIÓN 1: Identificar el tipo de compuesto mediante opción múltiple -->
+      <section class="practice-section" id="sec1-container">
+        <span class="section-badge badge-sec1">Sección 1 • Opción Múltiple</span>
+        <h2 class="section-title">Identifica la Familia o Tipo</h2>
+        <p class="section-sub">Observa la estructura molecular y selecciona a qué familia química pertenece.</p>
+
+        <div class="stat-pill-row">
+          <span>Aciertos en Sección 1: <strong id="sec1-score">0</strong></span>
+          <span>Intentos: <strong id="sec1-attempts">0</strong></span>
+        </div>
+
+        <div id="sec1-exercise-area"></div>
+      </section>
+
+      <!-- SECCIÓN 2: Escribir el nombre en cuadro en blanco -->
+      <section class="practice-section" id="sec2-container">
+        <span class="section-badge badge-sec2">Sección 2 • Completar</span>
+        <h2 class="section-title">Escribe el Nombre del Compuesto</h2>
+        <p class="section-sub">Analiza la cadena principal, sustituyentes y grupo funcional, y escribe su nombre IUPAC.</p>
+
+        <div class="stat-pill-row">
+          <span>Aciertos en Sección 2: <strong id="sec2-score">0</strong></span>
+          <span>Intentos: <strong id="sec2-attempts">0</strong></span>
+        </div>
+
+        <div id="sec2-exercise-area"></div>
+      </section>
+
+    </div>
+
+    <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:1rem; margin-top:2rem;" class="no-print">
+      <a href="tema5.html" class="btn btn-outline">← Tema anterior (5. Enlace Químico)</a>
+      <a href="examen.html" class="btn btn-secondary">Ir al Examen de Práctica →</a>
+    </div>
+  </main>
+
+  <script>
+    let COMPOUNDS_DB = [];
+    let ALL_FAMILIES = [];
+
+    // Colas sin repetición para garantizar que siempre muestre un ejercicio diferente
+    let queueSec1 = [];
+    let queueSec2 = [];
+    let currentSec1 = null;
+    let currentSec2 = null;
+    let solvedSec1 = false;
+    let solvedSec2 = false;
+
+    let stats = {
+      sec1Score: 0,
+      sec1Attempts: 0,
+      sec2Score: 0,
+      sec2Attempts: 0
+    };
+
+    const FAMILY_HINTS = {
+      "Alcano": "Hidrocarburo saturado que solo tiene enlaces sencillos C-C. Su nombre termina en -ano.",
+      "Alqueno": "Hidrocarburo insaturado con al menos un doble enlace C=C. Su nombre termina en -eno.",
+      "Alquino": "Hidrocarburo insaturado con al menos un triple enlace C≡C. Su nombre termina en -ino.",
+      "Alcohol": "Presenta un grupo hidroxilo (-OH) unido a un carbono saturado. Termina en -ol.",
+      "Eter": "Contiene un átomo de oxígeno puente entre dos cadenas carbonadas (R-O-R').",
+      "Amina": "Contiene un átomo de nitrógeno unido a uno o más grupos alquilo (-NH2, -NH- o -N<).",
+      "Aldehido": "Posee un grupo carbonilo (C=O) en un carbono extremo de la cadena. Termina en -al.",
+      "Cetona": "Posee un grupo carbonilo (C=O) en un carbono intermedio (entre dos carbonos). Termina en -ona.",
+      "Acido carboxilico": "Contiene el grupo carboxilo (-COOH) en un extremo. Inicia con 'ácido' y termina en -oico.",
+      "Ester": "Presenta el grupo funcional -COO- entre dos cadenas. Termina en '-oato de -ilo'.",
+      "Amida": "Contiene un grupo carbonilo unido directamente a un nitrógeno (-CONH2).",
+      "Haluro": "Contiene uno o más átomos de halógeno (F, Cl, Br, I) sustituyendo hidrógenos en la cadena."
+    };
+
+    function normalizeText(str) {
+      return String(str || '')
+        .trim()
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[̀-ͯ]/g, "")
+        .replace(/\s+/g, " ");
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    async function initApp() {
+      try {
+        const response = await fetch('base_comporg.json');
+        if (!response.ok) throw new Error('No se pudo cargar base_comporg.json');
+        COMPOUNDS_DB = await response.json();
+
+        // Detecta dinámicamente todas las familias presentes en el JSON (escalable si crece la base)
+        ALL_FAMILIES = [...new Set(COMPOUNDS_DB.map(item => item["Familia o tipo"]))];
+        renderFamilyChips();
+        onFilterChange();
+      } catch (err) {
+        const msg = `
+          <div class="feedback-box error" style="display:block;">
+            <strong>No se pudo leer <code>base_comporg.json</code>:</strong> Abre el sitio desde GitHub Pages o un servidor web local para cargar la base de datos dinámicamente.
+          </div>`;
+        document.getElementById('sec1-exercise-area').innerHTML = msg;
+        document.getElementById('sec2-exercise-area').innerHTML = msg;
+      }
+    }
+
+    function renderFamilyChips() {
+      const container = document.getElementById('family-chips-container');
+      container.innerHTML = ALL_FAMILIES.map(fam => {
+        const count = COMPOUNDS_DB.filter(c => c["Familia o tipo"] === fam).length;
+        return `
+          <label class="family-chip checked">
+            <input type="checkbox" value="${fam}" checked onchange="handleChipToggle(this)">
+            <span>${fam} (${count})</span>
+          </label>
+        `;
+      }).join('');
+    }
+
+    function handleChipToggle(checkbox) {
+      const label = checkbox.closest('.family-chip');
+      if (checkbox.checked) label.classList.add('checked');
+      else label.classList.remove('checked');
+      onFilterChange();
+    }
+
+    function toggleAllFamilies(state) {
+      document.querySelectorAll('#family-chips-container input[type="checkbox"]').forEach(cb => {
+        cb.checked = state;
+        const label = cb.closest('.family-chip');
+        if (state) label.classList.add('checked');
+        else label.classList.remove('checked');
+      });
+      onFilterChange();
+    }
+
+    function getSelectedPool() {
+      const selectedFamilies = Array.from(
+        document.querySelectorAll('#family-chips-container input[type="checkbox"]:checked')
+      ).map(cb => cb.value);
+
+      return COMPOUNDS_DB.filter(item => selectedFamilies.includes(item["Familia o tipo"]));
+    }
+
+    function onFilterChange() {
+      const pool = getSelectedPool();
+      document.getElementById('pool-count').textContent = pool.length;
+
+      queueSec1 = [];
+      queueSec2 = [];
+      currentSec1 = null;
+      currentSec2 = null;
+
+      nextExerciseSec1();
+      nextExerciseSec2();
+    }
+
+    function drawFromQueue(queueName, currentItem) {
+      const pool = getSelectedPool();
+      if (pool.length === 0) return null;
+
+      let queue = queueName === 'sec1' ? queueSec1 : queueSec2;
+
+      if (queue.length === 0) {
+        queue = shuffle(pool);
+        // Evita que al reiniciar la baraja salga exactamente el mismo ejercicio que estaba en pantalla
+        if (queue.length > 1 && currentItem && queue[0].ID === currentItem.ID) {
+          const first = queue.shift();
+          queue.push(first);
+        }
+      }
+
+      const nextItem = queue.shift();
+      if (queueName === 'sec1') queueSec1 = queue;
+      else queueSec2 = queue;
+
+      return nextItem;
+    }
+
+    function getHintForFamily(fam) {
+      return FAMILY_HINTS[fam] || "Identifica el grupo funcional principal en la imagen y revisa sus características.";
+    }
+
+    // --- LÓGICA SECCIÓN 1: OPCIÓN MÚLTIPLE DE TIPO DE COMPUESTO ---
+    function nextExerciseSec1() {
+      const area = document.getElementById('sec1-exercise-area');
+      const item = drawFromQueue('sec1', currentSec1);
+
+      if (!item) {
+        area.innerHTML = `<div class="feedback-box error" style="display:block;">⚠️ Selecciona al menos una familia o tipo de compuesto en el panel superior para practicar.</div>`;
+        return;
+      }
+
+      currentSec1 = item;
+      solvedSec1 = false;
+
+      // Construye 4 opciones usando todas las familias de la base de datos como distractores
+      const distractors = shuffle(ALL_FAMILIES.filter(f => f !== item["Familia o tipo"])).slice(0, 3);
+      const options = shuffle([item["Familia o tipo"], ...distractors]);
+
+      area.innerHTML = `
+        <div class="chem-img-box">
+          <img src="${item.imagen}" alt="Estructura química ${item.ID}">
+          <div class="chem-img-id">Reactivo ID: ${item.ID}</div>
+        </div>
+
+        <div class="exercise-q">¿A qué familia o tipo pertenece este compuesto orgánico?</div>
+
+        <div class="mc-options">
+          ${options.map(opt => `
+            <label class="mc-option">
+              <input type="radio" name="sec1-radio" value="${opt}">
+              <span>${opt}</span>
+            </label>
+          `).join('')}
+        </div>
+
+        <div class="exercise-actions">
+          <button type="button" class="btn btn-primary" onclick="verifySec1()">Verificar respuesta</button>
+          <button type="button" class="btn btn-hint" onclick="toggleHint('sec1-hint')">💡 Ver pista</button>
+          <button type="button" class="btn btn-next" onclick="nextExerciseSec1()">Siguiente ejercicio →</button>
+        </div>
+
+        <div class="hint-box" id="sec1-hint"><strong>Pista:</strong> ${getHintForFamily(item["Familia o tipo"])}</div>
+        <div class="feedback-box" id="sec1-fb"></div>
+      `;
+    }
+
+    function verifySec1() {
+      if (!currentSec1) return;
+      const selected = document.querySelector('input[name="sec1-radio"]:checked');
+      const fb = document.getElementById('sec1-fb');
+
+      if (!selected) {
+        fb.className = 'feedback-box error';
+        fb.innerHTML = '⚠️ Por favor selecciona una opción antes de verificar.';
+        return;
+      }
+
+      stats.sec1Attempts++;
+      document.getElementById('sec1-attempts').textContent = stats.sec1Attempts;
+
+      if (normalizeText(selected.value) === normalizeText(currentSec1["Familia o tipo"])) {
+        if (!solvedSec1) {
+          stats.sec1Score++;
+          document.getElementById('sec1-score').textContent = stats.sec1Score;
+          solvedSec1 = true;
+        }
+        fb.className = 'feedback-box success';
+        fb.innerHTML = '✅ <strong>¡Correcto!</strong> Has identificado bien la familia del compuesto. Pulsa <em>"Siguiente ejercicio"</em> para continuar.';
+      } else {
+        fb.className = 'feedback-box error';
+        fb.innerHTML = '❌ <strong>Aún no es correcto.</strong> Observa los enlaces y átomos distintos al carbono e hidrógeno, consulta la pista e inténtalo de nuevo.';
+      }
+    }
+
+    // --- LÓGICA SECCIÓN 2: ESCRIBIR EL NOMBRE EN CUADRO EN BLANCO ---
+    function nextExerciseSec2() {
+      const area = document.getElementById('sec2-exercise-area');
+      const item = drawFromQueue('sec2', currentSec2);
+
+      if (!item) {
+        area.innerHTML = `<div class="feedback-box error" style="display:block;">⚠️ Selecciona al menos una familia o tipo de compuesto en el panel superior para practicar.</div>`;
+        return;
+      }
+
+      currentSec2 = item;
+      solvedSec2 = false;
+
+      area.innerHTML = `
+        <div class="chem-img-box">
+          <img src="${item.imagen}" alt="Estructura química ${item.ID}">
+          <div class="chem-img-id">Reactivo ID: ${item.ID}</div>
+        </div>
+
+        <div class="exercise-q">Escribe el nombre IUPAC correcto del compuesto mostrado:</div>
+
+        <input type="text" class="fill-input" style="max-width:100%;" id="sec2-input" placeholder="Ej. 2,3-dimetilhexano" autocomplete="off" onkeydown="if(event.key==='Enter') verifySec2()">
+
+        <div class="exercise-actions">
+          <button type="button" class="btn btn-secondary" onclick="verifySec2()">Verificar nombre</button>
+          <button type="button" class="btn btn-hint" onclick="toggleHint('sec2-hint')">💡 Ver pista</button>
+          <button type="button" class="btn btn-next" onclick="nextExerciseSec2()">Siguiente ejercicio →</button>
+        </div>
+
+        <div class="hint-box" id="sec2-hint">
+          <strong>Pista:</strong> Este compuesto pertenece a la familia <em>${item["Familia o tipo"]}</em>. ${getHintForFamily(item["Familia o tipo"])}
+        </div>
+        <div class="feedback-box" id="sec2-fb"></div>
+      `;
+    }
+
+    function verifySec2() {
+      if (!currentSec2) return;
+      const inputEl = document.getElementById('sec2-input');
+      const fb = document.getElementById('sec2-fb');
+      const userVal = inputEl.value;
+
+      if (!userVal.trim()) {
+        fb.className = 'feedback-box error';
+        fb.innerHTML = '⚠️ Escribe el nombre del compuesto antes de verificar.';
+        return;
+      }
+
+      stats.sec2Attempts++;
+      document.getElementById('sec2-attempts').textContent = stats.sec2Attempts;
+
+      if (normalizeText(userVal) === normalizeText(currentSec2.Nombre)) {
+        if (!solvedSec2) {
+          stats.sec2Score++;
+          document.getElementById('sec2-score').textContent = stats.sec2Score;
+          solvedSec2 = true;
+        }
+        fb.className = 'feedback-box success';
+        fb.innerHTML = '✅ <strong>¡Excelente!</strong> El nombre escrito es correcto. Pulsa <em>"Siguiente ejercicio"</em> para practicar otro compuesto.';
+      } else {
+        fb.className = 'feedback-box error';
+        fb.innerHTML = '❌ <strong>Revisa tu nomenclatura.</strong> Verifica la cadena más larga que contiene al grupo principal, los localizadores numéricos y la terminación correspondiente.';
+      }
+    }
+
+    function toggleHint(id) {
+      const box = document.getElementById(id);
+      if (box) box.style.display = box.style.display === 'block' ? 'none' : 'block';
+    }
+
+    initApp();
+  </script>
+</body>
+</html>

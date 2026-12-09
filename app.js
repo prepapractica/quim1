@@ -1508,6 +1508,7 @@ function saveSolved(exerciseId) {
 function resetAllProgress() {
   if (confirm('¿Estás seguro de que deseas reiniciar todo tu progreso guardado en PrepaPráctica?')) {
     localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem('prepapractica_comporg_solved');
     location.reload();
   }
 }
@@ -1543,6 +1544,7 @@ function renderNavbar(activeFile) {
     { file: 'tema3.html', label: '3. Tabla Periódica' },
     { file: 'tema4.html', label: '4. Electrones' },
     { file: 'tema5.html', label: '5. Enlace Químico' },
+    { file: 'compuestos_organicos.html', label: '6. Química Orgánica' },
     { file: 'examen.html', label: 'Examen de Práctica', isExam: true }
   ];
   const linksHtml = navItems.map(item => {
