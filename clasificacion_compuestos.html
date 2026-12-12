@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PrepaPráctica | Química I - Clasificación de Compuestos</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .split-layout {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+    @media (max-width: 960px) {
+      .split-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+    .practice-pane {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+    }
+    .guide-pane {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 1.25rem;
+      position: sticky;
+      top: 78px;
+      max-height: calc(100vh - 96px);
+      overflow-y: auto;
+    }
+    .guide-pane h2 {
+      font-size: 1.05rem;
+      color: var(--primary);
+      margin-bottom: 0.4rem;
+      border-bottom: 2px solid #e2e8f0;
+      padding-bottom: 0.45rem;
+    }
+    .guide-item {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid var(--primary);
+      border-radius: 8px;
+      padding: 0.65rem 0.8rem;
+      margin-bottom: 0.65rem;
+      font-size: 0.84rem;
+    }
+    .guide-item strong {
+      color: #0f172a;
+      display: block;
+      margin-bottom: 0.15rem;
+    }
+    .guide-item span {
+      color: #475569;
+      line-height: 1.4;
+      display: block;
+    }
+    .guide-ex {
+      font-family: monospace;
+      font-size: 0.8rem;
+      color: var(--secondary);
+      font-weight: 700;
+      margin-top: 0.2rem;
+    }
+    .formula-display-box {
+      background: linear-gradient(135deg, #eff6ff 0%, #f0fdfa 100%);
+      border: 2px solid #bfdbfe;
+      border-radius: 14px;
+      padding: 1.6rem 1rem;
+      text-align: center;
+      margin: 1rem 0 1.25rem;
+    }
+    .formula-big {
+      font-size: 2.35rem;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: 0.5px;
+    }
+    .formula-meta {
+      font-size: 0.82rem;
+      color: #64748b;
+      margin-top: 0.35rem;
+      font-weight: 600;
+    }
+    .options-grid-2col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 0.6rem;
+      margin-bottom: 1.1rem;
+    }
+    .attempt-pill {
+      display: inline-block;
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+    .attempt-pill.warn {
+      background: #fef3c7;
+      color: #b45309;
+    }
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      justify-content: space-between;
+      background: #f1f5f9;
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      margin-bottom: 1rem;
+    }
+    .filter-bar select {
+      padding: 0.4rem 0.75rem;
+      border-radius: 8px;
+      border: 1.5px solid #cbd5e1;
+      font-size: 0.88rem;
+      background: #fff;
+    }
+  </style>
+</head>
+<body>
+  <div id="header-mount"></div>
+
+  <main>
+    <section class="hero">
+      <h1>🔬 Clasificación de Compuestos Iónicos y Covalentes</h1>
+      <p>Identifica a qué familia inorgánica pertenece cada fórmula química. Si fallas en el primer intento, recibirás una pista sobre los elementos que la integran y tendrás <strong>una oportunidad adicional</strong> para corregir tu respuesta.</p>
+    </section>
+
+    <div class="split-layout">
+      <!-- MARCO IZQUIERDO: 2/3 DE LA VENTANA (PRÁCTICA INTERACTIVA) -->
+      <section class="practice-pane">
+        <div class="filter-bar">
+          <div>
+            <label for="cat-filter" style="font-weight:700; font-size:0.86rem;">Filtrar banco:</label>
+            <select id="cat-filter" onchange="resetQueueAndNext()">
+              <option value="ALL">Todos los tipos (85 fórmulas)</option>
+            </select>
+          </div>
+          <div style="font-size:0.86rem; font-weight:700; color:#334155;">
+            Aciertos: <span id="cls-score" style="color:var(--success);">0</span> / <span id="cls-total">0</span>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+          <span class="exercise-type-tag" id="cls-counter-tag">Reactivo 1 de 85</span>
+          <span class="attempt-pill" id="cls-attempt-badge">Intento 1 de 2</span>
+        </div>
+
+        <div class="formula-display-box">
+          <div class="formula-big" id="cls-formula">—</div>
+          <div class="formula-meta">Observa los elementos presentes y selecciona su clasificación correcta</div>
+        </div>
+
+        <div class="options-grid-2col" id="cls-options-container"></div>
+
+        <div class="exercise-actions">
+          <button type="button" class="btn btn-primary" id="cls-verify-btn" onclick="verifyClassification()">Verificar clasificación</button>
+          <button type="button" class="btn btn-secondary" onclick="nextClassification()">Siguiente fórmula →</button>
+        </div>
+
+        <div class="hint-box" id="cls-hint-box"></div>
+        <div class="feedback-box" id="cls-fb-box"></div>
+      </section>
+
+      <!-- MARCO DERECHO: 1/3 DE LA VENTANA (GUÍA RÁPIDA DE IDENTIFICACIÓN) -->
+      <aside class="guide-pane">
+        <h2>📘 Guía de Identificación</h2>
+        <p style="font-size:0.8rem; color:#64748b; margin-bottom:0.8rem;">Analiza cuántos elementos distintos hay y si son metales, no metales, H u O:</p>
+
+        <div class="guide-item">
+          <strong>1. Sales binarias (2 elementos)</strong>
+          <span>Formadas por un Metal + un No Metal (sin H ni O).</span>
+          <div class="guide-ex">Ej: NaCl, FeCl₃, Mg₃N₂</div>
+        </div>
+
+        <div class="guide-item">
+          <strong>2. Sales ternarias (3 elementos)</strong>
+          <span>Formadas por Metal + No Metal + Oxígeno (oxianión).</span>
+          <div class="guide-ex">Ej: NaNO₃, CaCO₃, CuSO₄</div>
+        </div>
+
+        <div class="guide-item">
+          <strong>3. Sales cuaternarias (4 elementos)</strong>
+          <span>Contienen 4 elementos distintos (sales ácidas con H o sales con amonio/acetato).</span>
+          <div class="guide-ex">Ej: NaHCO₃, KHSO₄, NH₄ClO₃</div>
+        </div>
+
+        <div class="guide-item">
+          <strong>4. Compuestos moleculares</strong>
+          <span>Unión covalente entre No Metales (sin ser óxidos ni hidrácidos).</span>
+          <div class="guide-ex">Ej: NH₃, CH₄, CCl₄, SF₆</div>
+        </div>
+
+        <div class="guide-item">
+          <strong>5. Óxidos metálicos (2 elementos)</strong>
+          <span>Combinación binaria de un Metal + Oxígeno (O).</span>
+          <div class="guide-ex">Ej: Na₂O, CaO, Fe₂O₃</div>
+        </div>
+
+        <div class="guide-item">
+          <strong>6. Óxidos no metálicos (2 elementos)</strong>
+          <span>Combinación binaria de un No Metal + Oxígeno (O).</span>
+          <div class="guide-ex">Ej: CO₂, SO₃, N₂O₅</div>
+        </div>
+
+        <div class="guide-item">
+          <strong>7. Ácidos binarios o hidrácidos</strong>
+          <span>Hidrógeno (H) al inicio + Halógeno (F, Cl, Br, I) o Azufre (S), sin oxígeno.</span>
+          <div class="guide-ex">Ej: HF, HCl, HBr, HI, H₂S</div>
+        </div>
+
+        <div class="guide-item">
+          <strong>8. Ácidos ternarios u oxiácidos</strong>
+          <span>Hidrógeno (H) al inicio + No Metal + Oxígeno (3 elementos).</span>
+          <div class="guide-ex">Ej: H₂SO₄, HNO₃, HClO₃</div>
+        </div>
+
+        <div class="guide-item">
+          <strong>9. Hidróxidos o bases</strong>
+          <span>Catión metálico unido al grupo hidroxilo (OH⁻).</span>
+          <div class="guide-ex">Ej: NaOH, Ca(OH)₂, Al(OH)₃</div>
+        </div>
+      </aside>
+    </div>
+
+    <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:1rem; margin-top:2rem;" class="no-print">
+      <a href="compuestos_organicos.html" class="btn btn-outline">← Anterior (6. Química Orgánica)</a>
+      <a href="nomenclatura_inorganica.html" class="btn btn-primary">Siguiente: 8. Nomenclatura Inorgánica →</a>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+  <script src="inorganic_db.js"></script>
+  <script>
+    document.getElementById('header-mount').innerHTML = renderNavbar('clasificacion_compuestos.html');
+
+    const ALL_TYPES = [
+      "Sales binarias",
+      "Sales ternarias",
+      "Sales cuaternarias",
+      "Compuestos moleculares",
+      "Óxidos metálicos",
+      "Óxidos no metálicos",
+      "Ácidos binarios o hidrácidos",
+      "Ácidos ternarios u oxiácidos",
+      "Hidróxidos o bases"
+    ];
+
+    let queue = [];
+    let currentItem = null;
+    let attemptCount = 0;
+    let roundFinished = false;
+    let score = 0;
+    let totalAnswered = 0;
+    let indexShown = 0;
+
+    function formatFormulaHTML(f) {
+      return f.replace(/(\d+)/g, '<sub>$1</sub>');
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    // Populate filter select
+    const filterSel = document.getElementById('cat-filter');
+    ALL_TYPES.forEach(t => {
+      const cnt = INORGANIC_COMPOUNDS_DB.filter(c => c.type === t).length;
+      const opt = document.createElement('option');
+      opt.value = t;
+      opt.textContent = `${t} (${cnt})`;
+      filterSel.appendChild(opt);
+    });
+
+    function getPool() {
+      const val = filterSel.value;
+      return val === 'ALL'
+        ? INORGANIC_COMPOUNDS_DB
+        : INORGANIC_COMPOUNDS_DB.filter(c => c.type === val);
+    }
+
+    function resetQueueAndNext() {
+      queue = [];
+      indexShown = 0;
+      nextClassification();
+    }
+
+    function nextClassification() {
+      const pool = getPool();
+      if (queue.length === 0) {
+        queue = shuffle(pool);
+        if (queue.length > 1 && currentItem && queue[0].formula === currentItem.formula) {
+          queue.push(queue.shift());
+        }
+      }
+      currentItem = queue.shift();
+      indexShown++;
+      attemptCount = 0;
+      roundFinished = false;
+
+      document.getElementById('cls-counter-tag').textContent = `Reactivo ${indexShown} • Banco seleccionado: ${pool.length}`;
+      const badge = document.getElementById('cls-attempt-badge');
+      badge.textContent = 'Intento 1 de 2';
+      badge.className = 'attempt-pill';
+
+      document.getElementById('cls-formula').innerHTML = formatFormulaHTML(currentItem.formula);
+      document.getElementById('cls-verify-btn').disabled = false;
+
+      const hintBox = document.getElementById('cls-hint-box');
+      hintBox.style.display = 'none';
+      hintBox.innerHTML = '';
+
+      const fbBox = document.getElementById('cls-fb-box');
+      fbBox.style.display = 'none';
+      fbBox.className = 'feedback-box';
+
+      const optsContainer = document.getElementById('cls-options-container');
+      optsContainer.innerHTML = ALL_TYPES.map(typeName => `
+        <label class="mc-option">
+          <input type="radio" name="cls-radio" value="${typeName}">
+          <span>${typeName}</span>
+        </label>
+      `).join('');
+    }
+
+    function verifyClassification() {
+      if (!currentItem || roundFinished) return;
+      const selected = document.querySelector('input[name="cls-radio"]:checked');
+      const fbBox = document.getElementById('cls-fb-box');
+      const hintBox = document.getElementById('cls-hint-box');
+      const badge = document.getElementById('cls-attempt-badge');
+
+      if (!selected) {
+        fbBox.className = 'feedback-box error';
+        fbBox.innerHTML = '⚠️ Selecciona una de las 9 categorías antes de verificar.';
+        return;
+      }
+
+      attemptCount++;
+
+      if (selected.value === currentItem.type) {
+        roundFinished = true;
+        score++;
+        totalAnswered++;
+        document.getElementById('cls-score').textContent = score;
+        document.getElementById('cls-total').textContent = totalAnswered;
+        document.getElementById('cls-verify-btn').disabled = true;
+
+        fbBox.className = 'feedback-box success';
+        fbBox.innerHTML = `✅ <strong>¡Correcto!</strong> <strong>${formatFormulaHTML(currentItem.formula)}</strong> (${currentItem.name}) pertenece a <strong>${currentItem.type}</strong>. Pulsa <em>"Siguiente fórmula →"</em> para continuar.`;
+        return;
+      }
+
+      // Incorrect answer handling: 2 total chances
+      if (attemptCount === 1) {
+        badge.textContent = 'Intento 2 de 2 (Última oportunidad)';
+        badge.className = 'attempt-pill warn';
+
+        hintBox.style.display = 'block';
+        hintBox.innerHTML = `💡 <strong>Pista sobre su composición:</strong> ${currentItem.hint}`;
+
+        fbBox.className = 'feedback-box error';
+        fbBox.innerHTML = '❌ <strong>No es correcto en tu primer intento.</strong> Lee la pista sobre los elementos que componen esta fórmula y aprovecha tu segunda oportunidad.';
+      } else {
+        roundFinished = true;
+        totalAnswered++;
+        document.getElementById('cls-total').textContent = totalAnswered;
+        document.getElementById('cls-verify-btn').disabled = true;
+
+        fbBox.className = 'feedback-box error';
+        fbBox.innerHTML = `❌ <strong>Se agotaron los 2 intentos.</strong> La clasificación correcta para <strong>${formatFormulaHTML(currentItem.formula)}</strong> es <strong>${currentItem.type}</strong> (${currentItem.name}). Pulsa <em>"Siguiente fórmula →"</em> para continuar.`;
+      }
+    }
+
+    resetQueueAndNext();
+  </script>
+</body>
+</html>

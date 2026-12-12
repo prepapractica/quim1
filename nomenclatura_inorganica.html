@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PrepaPráctica | Química I - Escritura de Nombres y Fórmulas</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .mode-switch-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      justify-content: space-between;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+    .dual-practice-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 1.25rem;
+      margin-top: 1rem;
+    }
+    @media (max-width: 440px) {
+      .dual-practice-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .sub-box {
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 1.25rem;
+    }
+    .sub-box-badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      padding: 0.22rem 0.6rem;
+      border-radius: 6px;
+      margin-bottom: 0.5rem;
+    }
+    .badge-name { background: #dbeafe; color: #1e40af; }
+    .badge-form { background: #ccfbf1; color: #0f766e; }
+
+    .prompt-card {
+      background: #ffffff;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 1rem;
+      margin: 0.75rem 0 1rem;
+      text-align: center;
+    }
+    .prompt-main {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .prompt-label {
+      font-size: 0.8rem;
+      color: #64748b;
+      margin-top: 0.25rem;
+    }
+    .ions-grid-ref {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+      margin-top: 0.75rem;
+    }
+    .ions-card-ref {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 0.85rem;
+      font-size: 0.82rem;
+    }
+    .ions-card-ref h4 {
+      color: var(--primary);
+      margin-bottom: 0.45rem;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 0.3rem;
+    }
+    .ions-card-ref p {
+      margin-bottom: 0.35rem;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <div id="header-mount"></div>
+
+  <main>
+    <section class="hero">
+      <h1>✍️ Escritura de Nombres y Fórmulas Químicas</h1>
+      <p>Practica en <strong>secciones separadas por tipo de compuesto</strong> tanto la escritura de <strong>nombres</strong> a partir de la fórmula como la escritura de <strong>fórmulas químicas</strong> a partir del nombre. Para cationes con dos valencias se emplea exclusivamente la <strong>nomenclatura Stock (números romanos)</strong> según la Tabla de Cationes y Aniones.</p>
+    </section>
+
+    <!-- Herramienta de apoyo: Tabla de Cationes y Aniones del PDF -->
+    <div class="ref-bar no-print">
+      <div>
+        <strong>📋 Tabla Oficial de Cationes y Aniones:</strong> Consulta valencias fijas, cationes con dos valencias (números romanos) y aniones poliatómicos.
+      </div>
+      <button type="button" class="btn btn-outline" onclick="toggleIonsPanel()">Mostrar / Ocultar Tabla de Iones</button>
+    </div>
+
+    <div id="ions-ref-panel" class="ref-panel no-print">
+      <div class="ions-grid-ref">
+        <div class="ions-card-ref">
+          <h4>Cationes de 1 Valencia</h4>
+          <p><strong>+1:</strong> H⁺ (Hidrógeno), Li⁺ (Litio), Na⁺ (Sodio), K⁺ (Potasio), Rb⁺ (Rubidio), Cs⁺ (Cesio), Fr⁺ (Francio), Ag⁺ (Plata), NH₄⁺ (Amonio)</p>
+          <p><strong>+2:</strong> Be²⁺ (Berilio), Mg²⁺ (Magnesio), Ca²⁺ (Calcio), Sr²⁺ (Estroncio), Ba²⁺ (Bario), Ra²⁺ (Radio), Zn²⁺ (Zinc), Cd²⁺ (Cadmio)</p>
+          <p><strong>+3:</strong> Al³⁺ (Aluminio), B³⁺ (Boro), In³⁺ (Indio)</p>
+        </div>
+        <div class="ions-card-ref">
+          <h4>Cationes con 2 Valencias (Números Romanos)</h4>
+          <p><strong>+1, +2:</strong> Hg₂²⁺ Mercurio (I), Hg²⁺ Mercurio (II), Cu⁺ Cobre (I), Cu²⁺ Cobre (II)</p>
+          <p><strong>+2, +3:</strong> Fe²⁺ Fierro (II), Fe³⁺ Fierro (III), Co²⁺ Cobalto (II), Co³⁺ Cobalto (III), Ni²⁺ Níquel (II), Ni³⁺ Níquel (III), Cr²⁺ Cromo (II), Cr³⁺ Cromo (III)</p>
+          <p><strong>+2, +4:</strong> Sn²⁺ Estaño (II), Sn⁴⁺ Estaño (IV), Pb²⁺ Plomo (II), Pb⁴⁺ Plomo (IV)</p>
+          <p><strong>+1, +3:</strong> Au⁺ Oro (I), Au³⁺ Oro (III), Ga⁺ Galio (I), Ga³⁺ Galio (III), Tl⁺ Talio (I), Tl³⁺ Talio (III)</p>
+          <p><strong>+3, +5:</strong> As³⁺ Arsénico (III), As⁵⁺ Arsénico (V), Sb³⁺ Antimonio (III), Sb⁵⁺ Antimonio (V), Bi³⁺ Bismuto (III), Bi⁵⁺ Bismuto (V)</p>
+        </div>
+        <div class="ions-card-ref">
+          <h4>Aniones Frecuentes</h4>
+          <p><strong>-1:</strong> H⁻ Hidruro, F⁻ Fluoruro, Cl⁻ Cloruro, Br⁻ Bromuro, I⁻ Yoduro, CN⁻ Cianuro, OH⁻ Hidróxido, HCO₃⁻ Bicarbonato, HSO₄⁻ Bisulfato, HSO₃⁻ Bisulfito, C₂H₃O₂⁻ Acetato, NO₂⁻ Nitrito, NO₃⁻ Nitrato, ClO⁻ Hipoclorito, ClO₂⁻ Clorito, ClO₃⁻ Clorato, ClO₄⁻ Perclorato, MnO₄⁻ Permanganato</p>
+          <p><strong>-2:</strong> O²⁻ Óxido, S²⁻ Sulfuro, Se²⁻ Seleniuro, CO₃²⁻ Carbonato, SO₄²⁻ Sulfato, SO₃²⁻ Sulfito, C₂O₄²⁻ Oxalato, CrO₄²⁻ Cromato, Cr₂O₇²⁻ Dicromato, SiO₃²⁻ Silicato</p>
+          <p><strong>-3 / -4:</strong> N³⁻ Nitruro, P³⁻ Fosfuro, As³⁻ Arseniuro, PO₃³⁻ Fosfito, PO₄³⁻ Fosfato, AsO₃³⁻ Arsenito, AsO₄³⁻ Arseniato, C⁴⁻ Carburo</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navegación rápida por secciones -->
+    <div class="subtopic-nav no-print" id="nom-pills"></div>
+
+    <!-- Contenedor de las 9 secciones separadas -->
+    <div id="nom-sections-container"></div>
+
+    <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:1rem; margin-top:2rem;" class="no-print">
+      <a href="clasificacion_compuestos.html" class="btn btn-outline">← Anterior (7. Clasificación)</a>
+      <a href="estequiometria.html" class="btn btn-primary">Siguiente: 9. Estequiometría →</a>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+  <script src="inorganic_db.js"></script>
+  <script>
+    document.getElementById('header-mount').innerHTML = renderNavbar('nomenclatura_inorganica.html');
+
+    const CATEGORIES_ORDER = [
+      { id: "sec_sb", type: "Sales binarias", desc: "Anión terminado en -uro + 'de' + nombre del catión (con número romano si tiene 2 valencias)." },
+      { id: "sec_st", type: "Sales ternarias", desc: "Nombre del oxoanión (-ato / -ito) + 'de' + nombre del catión (con número romano si tiene 2 valencias)." },
+      { id: "sec_sc", type: "Sales cuaternarias", desc: "Anión ácido (bicarbonato, bisulfato, bisulfito) o acetato + 'de' + catión (incluyendo amonio NH₄⁺)." },
+      { id: "sec_cm", type: "Compuestos moleculares", desc: "Prefijos griegos (mono-, di-, tri-, tetra-, penta-, hexa-) o nombres comunes reconocidos (amoniaco, metano, fosfina)." },
+      { id: "sec_om", type: "Óxidos metálicos", desc: "'Óxido de' + nombre del metal (agregando número romano entre paréntesis solo si el metal tiene 2 valencias)." },
+      { id: "sec_onm", type: "Óxidos no metálicos", desc: "Prefijo griego + 'óxido de' + prefijo griego + nombre del no metal (ej. dióxido de carbono)." },
+      { id: "sec_hb", type: "Ácidos binarios o hidrácidos", desc: "'Ácido' + raíz del no metal (halógeno o azufre) + terminación '-hídrico'." },
+      { id: "sec_ht", type: "Ácidos ternarios u oxiácidos", desc: "'Ácido' + raíz del no metal central con prefijos/sufijos según el oxoanión (per-...-ico, -ico, -oso, hipo-...-oso)." },
+      { id: "sec_hd", type: "Hidróxidos o bases", desc: "'Hidróxido de' + nombre del metal (con número romano si tiene 2 valencias)." }
+    ];
+
+    const stateMap = {};
+
+    function toggleIonsPanel() {
+      const p = document.getElementById('ions-ref-panel');
+      p.style.display = p.style.display === 'block' ? 'none' : 'block';
+    }
+
+    function formatFormulaHTML(f) {
+      return f.replace(/(\d+)/g, '<sub>$1</sub>');
+    }
+
+    function normalizeName(s) {
+      return String(s || '')
+        .trim()
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[̀-ͯ]/g, "")
+        .replace(/\s+/g, " ")
+        .replace(/\(\s+/g, "(")
+        .replace(/\s+\)/g, ")")
+        .replace(/hierro/g, "fierro");
+    }
+
+    function normalizeFormula(s) {
+      // Exact case-sensitive chemical symbols (except whitespace trimmed), so 'co' != 'CO' and 'na' != 'Na'
+      return String(s || '').trim().replace(/\s+/g, "");
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function buildSections() {
+      const pillsEl = document.getElementById('nom-pills');
+      const container = document.getElementById('nom-sections-container');
+
+      let pillsHtml = `<button class="subtopic-pill active" onclick="filterNomSection('ALL', this)">Todas las secciones (${CATEGORIES_ORDER.length})</button>`;
+      let sectionsHtml = '';
+
+      CATEGORIES_ORDER.forEach((cat, idx) => {
+        const items = INORGANIC_COMPOUNDS_DB.filter(c => c.type === cat.type);
+        stateMap[cat.id] = {
+          items: items,
+          nameQueue: shuffle(items),
+          formQueue: shuffle(items),
+          currNameItem: null,
+          currFormItem: null,
+          nameScore: 0,
+          formScore: 0
+        };
+
+        pillsHtml += `<button class="subtopic-pill" onclick="filterNomSection('${cat.id}', this)">${idx + 1}. ${cat.type}</button>`;
+
+        sectionsHtml += `
+          <section class="subtopic-block" id="${cat.id}" data-secid="${cat.id}">
+            <div class="subtopic-header">
+              <h2>${idx + 1}. ${cat.type}</h2>
+              <span style="font-size:0.84rem; color:var(--muted); font-weight:600;">${items.length} compuestos disponibles</span>
+            </div>
+            <p style="font-size:0.9rem; color:#475569; margin-bottom:0.8rem;"><strong>Regla de nomenclatura:</strong> ${cat.desc}</p>
+
+            <div class="dual-practice-grid">
+              <!-- SUB-ACTIVIDAD A: ESCRIBIR EL NOMBRE -->
+              <div class="sub-box">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <span class="sub-box-badge badge-name">A. Escribir Nombre</span>
+                  <span style="font-size:0.82rem; font-weight:700; color:var(--primary);">Aciertos: <span id="${cat.id}-nscore">0</span></span>
+                </div>
+                <div class="prompt-card">
+                  <div class="prompt-main" id="${cat.id}-nformula">—</div>
+                  <div class="prompt-label">Escribe el nombre correcto de esta fórmula</div>
+                </div>
+                <input type="text" class="fill-input" style="max-width:100%;" id="${cat.id}-ninput" placeholder="Escribe el nombre químico..." autocomplete="off" onkeydown="if(event.key==='Enter') checkName('${cat.id}')">
+                <div class="exercise-actions">
+                  <button type="button" class="btn btn-primary" onclick="checkName('${cat.id}')">Verificar nombre</button>
+                  <button type="button" class="btn btn-hint" onclick="toggleNomHint('${cat.id}-nhint')">💡 Pista</button>
+                  <button type="button" class="btn btn-outline" onclick="nextName('${cat.id}')">Otro →</button>
+                </div>
+                <div class="hint-box" id="${cat.id}-nhint"></div>
+                <div class="feedback-box" id="${cat.id}-nfb"></div>
+              </div>
+
+              <!-- SUB-ACTIVIDAD B: ESCRIBIR LA FÓRMULA -->
+              <div class="sub-box">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                  <span class="sub-box-badge badge-form">B. Escribir Fórmula</span>
+                  <span style="font-size:0.82rem; font-weight:700; color:var(--secondary);">Aciertos: <span id="${cat.id}-fscore">0</span></span>
+                </div>
+                <div class="prompt-card">
+                  <div class="prompt-main" style="font-size:1.35rem;" id="${cat.id}-fname">—</div>
+                  <div class="prompt-label">Escribe la fórmula (ej. Fe2(SO4)3, Ca(OH)2, H2SO4)</div>
+                </div>
+                <input type="text" class="fill-input" style="max-width:100%;" id="${cat.id}-finput" placeholder="Escribe la fórmula respetando mayúsculas..." autocomplete="off" onkeydown="if(event.key==='Enter') checkFormula('${cat.id}')">
+                <div class="exercise-actions">
+                  <button type="button" class="btn btn-secondary" onclick="checkFormula('${cat.id}')">Verificar fórmula</button>
+                  <button type="button" class="btn btn-hint" onclick="toggleNomHint('${cat.id}-fhint')">💡 Pista</button>
+                  <button type="button" class="btn btn-outline" onclick="nextFormula('${cat.id}')">Otro →</button>
+                </div>
+                <div class="hint-box" id="${cat.id}-fhint"></div>
+                <div class="feedback-box" id="${cat.id}-ffb"></div>
+              </div>
+            </div>
+          </section>
+        `;
+      });
+
+      pillsEl.innerHTML = pillsHtml;
+      container.innerHTML = sectionsHtml;
+
+      CATEGORIES_ORDER.forEach(cat => {
+        nextName(cat.id);
+        nextFormula(cat.id);
+      });
+    }
+
+    function filterNomSection(secId, btn) {
+      document.querySelectorAll('#nom-pills .subtopic-pill').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('#nom-sections-container .subtopic-block').forEach(sec => {
+        sec.style.display = (secId === 'ALL' || sec.dataset.secid === secId) ? 'block' : 'none';
+      });
+    }
+
+    function toggleNomHint(id) {
+      const el = document.getElementById(id);
+      if (el) el.style.display = el.style.display === 'block' ? 'none' : 'block';
+    }
+
+    function nextName(secId) {
+      const st = stateMap[secId];
+      if (st.nameQueue.length === 0) {
+        st.nameQueue = shuffle(st.items);
+        if (st.nameQueue.length > 1 && st.currNameItem && st.nameQueue[0].formula === st.currNameItem.formula) {
+          st.nameQueue.push(st.nameQueue.shift());
+        }
+      }
+      st.currNameItem = st.nameQueue.shift();
+      st.nameSolved = false;
+
+      document.getElementById(`${secId}-nformula`).innerHTML = formatFormulaHTML(st.currNameItem.formula);
+      document.getElementById(`${secId}-ninput`).value = '';
+      const fb = document.getElementById(`${secId}-nfb`);
+      fb.style.display = 'none';
+      fb.className = 'feedback-box';
+      const hb = document.getElementById(`${secId}-nhint`);
+      hb.style.display = 'none';
+      hb.innerHTML = `<strong>Pista:</strong> ${st.currNameItem.hint} Recuerda usar números romanos entre paréntesis si el catión metálico tiene 2 valencias en la tabla.`;
+    }
+
+    function checkName(secId) {
+      const st = stateMap[secId];
+      const val = document.getElementById(`${secId}-ninput`).value;
+      const fb = document.getElementById(`${secId}-nfb`);
+
+      if (!val.trim()) {
+        fb.className = 'feedback-box error';
+        fb.innerHTML = '⚠️ Escribe el nombre antes de verificar.';
+        return;
+      }
+
+      const normUser = normalizeName(val);
+      const validList = [st.currNameItem.name, ...(st.currNameItem.altNames || [])];
+      const ok = validList.some(ans => normalizeName(ans) === normUser);
+
+      if (ok) {
+        if (!st.nameSolved) {
+          st.nameScore++;
+          document.getElementById(`${secId}-nscore`).textContent = st.nameScore;
+          st.nameSolved = true;
+        }
+        fb.className = 'feedback-box success';
+        fb.innerHTML = `✅ <strong>¡Correcto!</strong> El nombre es <strong>${st.currNameItem.name}</strong>.`;
+      } else {
+        fb.className = 'feedback-box error';
+        fb.innerHTML = '❌ <strong>Aún no es correcto.</strong> Revisa la tabla de cationes y aniones (especialmente los números romanos si el metal tiene 2 valencias) y vuelve a intentarlo.';
+      }
+    }
+
+    function nextFormula(secId) {
+      const st = stateMap[secId];
+      if (st.formQueue.length === 0) {
+        st.formQueue = shuffle(st.items);
+        if (st.formQueue.length > 1 && st.currFormItem && st.formQueue[0].formula === st.currFormItem.formula) {
+          st.formQueue.push(st.formQueue.shift());
+        }
+      }
+      st.currFormItem = st.formQueue.shift();
+      st.formSolved = false;
+
+      document.getElementById(`${secId}-fname`).textContent = st.currFormItem.name;
+      document.getElementById(`${secId}-finput`).value = '';
+      const fb = document.getElementById(`${secId}-ffb`);
+      fb.style.display = 'none';
+      fb.className = 'feedback-box';
+      const hb = document.getElementById(`${secId}-fhint`);
+      hb.style.display = 'none';
+      hb.innerHTML = `<strong>Pista:</strong> ${st.currFormItem.hint} Cruza las cargas del catión y del anión (usa paréntesis si un ion poliatómico lleva subíndice mayor a 1).`;
+    }
+
+    function checkFormula(secId) {
+      const st = stateMap[secId];
+      const val = document.getElementById(`${secId}-finput`).value;
+      const fb = document.getElementById(`${secId}-ffb`);
+
+      if (!val.trim()) {
+        fb.className = 'feedback-box error';
+        fb.innerHTML = '⚠️ Escribe la fórmula química antes de verificar.';
+        return;
+      }
+
+      if (normalizeFormula(val) === normalizeFormula(st.currFormItem.formula)) {
+        if (!st.formSolved) {
+          st.formScore++;
+          document.getElementById(`${secId}-fscore`).textContent = st.formScore;
+          st.formSolved = true;
+        }
+        fb.className = 'feedback-box success';
+        fb.innerHTML = `✅ <strong>¡Excelente!</strong> La fórmula correcta es <strong>${formatFormulaHTML(st.currFormItem.formula)}</strong>.`;
+      } else {
+        fb.className = 'feedback-box error';
+        fb.innerHTML = '❌ <strong>Revisa tu fórmula.</strong> Verifica las mayúsculas/minúsculas de cada símbolo, el cruce de valencias y los paréntesis en iones poliatómicos.';
+      }
+    }
+
+    buildSections();
+  </script>
+</body>
+</html>

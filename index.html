@@ -114,6 +114,66 @@
           </div>
         </article>
       `;
+
+      // Tarjetas para Temas 7, 8 y 9
+      let stSolved = 0;
+      try {
+        const stObj = JSON.parse(localStorage.getItem('prepapractica_estequiometria_solved')) || {};
+        stSolved = Object.keys(stObj).filter(k => stObj[k]).length;
+      } catch (e) {}
+      const stPct = Math.round((stSolved / 24) * 100);
+
+      grid.innerHTML += `
+        <article class="module-card" style="border-top: 4px solid var(--primary);">
+          <div>
+            <h3>7. Clasificación de Compuestos Inorgánicos</h3>
+            <p>Identifica sales (binarias, ternarias, cuaternarias), compuestos moleculares, óxidos, hidrácidos, oxiácidos e hidróxidos con guía lateral y 2 intentos.</p>
+            <ul style="margin-bottom: 1rem;">
+              <li style="font-size:0.83rem; color:var(--muted); margin-left:1.1rem;">85 fórmulas químicas con opción múltiple</li>
+              <li style="font-size:0.83rem; color:var(--muted); margin-left:1.1rem;">Pistas sobre composición elemental al fallar</li>
+            </ul>
+          </div>
+          <div>
+            <a href="clasificacion_compuestos.html" class="btn btn-primary" style="width:100%;">Practicar Clasificación →</a>
+          </div>
+        </article>
+
+        <article class="module-card" style="border-top: 4px solid var(--primary);">
+          <div>
+            <h3>8. Nomenclatura y Fórmulas Inorgánicas</h3>
+            <p>Escritura de nombres (usando números romanos en cationes de 2 valencias) y fórmulas químicas en secciones separadas.</p>
+            <ul style="margin-bottom: 1rem;">
+              <li style="font-size:0.83rem; color:var(--muted); margin-left:1.1rem;">Tabla oficial de cationes y aniones integrada</li>
+              <li style="font-size:0.83rem; color:var(--muted); margin-left:1.1rem;">Secciones independientes por familia inorgánica</li>
+            </ul>
+          </div>
+          <div>
+            <a href="nomenclatura_inorganica.html" class="btn btn-primary" style="width:100%;">Practicar Nomenclatura →</a>
+          </div>
+        </article>
+
+        <article class="module-card" style="border-top: 4px solid var(--secondary);">
+          <div>
+            <h3>9. Estequiometría</h3>
+            <p>Cálculos estequiométricos mol-mol, mol-masa, masa-mol y masa-masa a partir de ecuaciones balanceadas.</p>
+            <ul style="margin-bottom: 1rem;">
+              <li style="font-size:0.83rem; color:var(--muted); margin-left:1.1rem;">24 problemas con masas atómicas incluidas</li>
+              <li style="font-size:0.83rem; color:var(--muted); margin-left:1.1rem;">Resultados redondeados a 1 decimal</li>
+            </ul>
+          </div>
+          <div>
+            <div class="progress-bar-wrap">
+              <div class="progress-bar-fill" style="width: ${stPct}%"></div>
+            </div>
+            <div class="progress-meta">
+              <span>${stSolved} / 24 problemas</span>
+              <span>${stPct}% completado</span>
+            </div>
+            <a href="estequiometria.html" class="btn btn-secondary" style="width:100%;">Practicar Estequiometría →</a>
+          </div>
+        </article>
+      `;
+
     })();
 
     const globalPct = totalAll > 0 ? Math.round((solvedAll / totalAll) * 100) : 0;

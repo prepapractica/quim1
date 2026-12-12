@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PrepaPráctica | Química I - Estequiometría</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .eq-banner {
+      background: #f1f5f9;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 0.75rem 1rem;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--primary);
+      text-align: center;
+      margin-bottom: 0.85rem;
+    }
+    .masses-chip {
+      display: inline-block;
+      background: #fef3c7;
+      border: 1px solid #f59e0b;
+      color: #92400e;
+      font-size: 0.83rem;
+      font-weight: 700;
+      padding: 0.32rem 0.75rem;
+      border-radius: 8px;
+      margin-bottom: 0.85rem;
+    }
+    .input-unit-row {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.85rem;
+    }
+    .unit-label {
+      font-weight: 700;
+      color: #334155;
+      font-size: 0.95rem;
+      background: #e2e8f0;
+      padding: 0.55rem 0.85rem;
+      border-radius: 8px;
+    }
+    .formula-guide-card {
+      background: #eff6ff;
+      border: 1.5px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1.5rem;
+      font-size: 0.9rem;
+    }
+    .formula-guide-card h3 {
+      color: var(--primary);
+      font-size: 1rem;
+      margin-bottom: 0.45rem;
+    }
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.65rem;
+    }
+    .step-mini {
+      background: #ffffff;
+      border-radius: 8px;
+      padding: 0.6rem 0.8rem;
+      border: 1px solid #dbeafe;
+      font-size: 0.83rem;
+    }
+  </style>
+</head>
+<body>
+  <div id="header-mount"></div>
+
+  <main>
+    <section class="hero">
+      <h1>⚖️ Cálculos de Estequiometría</h1>
+      <p>Resuelve problemas de relaciones estequiométricas <strong>mol-mol</strong>, <strong>mol-masa</strong>, <strong>masa-mol</strong> y <strong>masa-masa</strong> a partir de ecuaciones químicas previamente balanceadas (sin reactivo limitante). Escribe todos tus resultados numéricos <strong>redondeados a 1 decimal</strong>.</p>
+      <div style="margin-top: 1rem;">
+        <div class="progress-meta" style="margin-bottom:0.3rem;">
+          <span>Progreso en Estequiometría</span>
+          <span id="st-progress-text">0 de 24 problemas (0%)</span>
+        </div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill" id="st-progress-bar"></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="formula-guide-card">
+      <h3>🧭 Ruta general para resolver cálculos estequiométricos</h3>
+      <div class="steps-grid">
+        <div class="step-mini"><strong>1. Mol → Mol:</strong><br>mol B = mol A × (coef. B / coef. A)</div>
+        <div class="step-mini"><strong>2. Mol → Masa:</strong><br>mol A → mol B → g B = mol B × M(B)</div>
+        <div class="step-mini"><strong>3. Masa → Mol:</strong><br>mol A = g A / M(A) → mol B</div>
+        <div class="step-mini"><strong>4. Masa → Masa:</strong><br>g A → mol A → mol B → g B</div>
+      </div>
+    </div>
+
+    <div class="subtopic-nav no-print" id="st-pills">
+      <button class="subtopic-pill active" onclick="filterStoich('ALL', this)">Todos (24)</button>
+      <button class="subtopic-pill" onclick="filterStoich('mol-mol', this)">1. Mol - Mol (6)</button>
+      <button class="subtopic-pill" onclick="filterStoich('mol-masa', this)">2. Mol - Masa (6)</button>
+      <button class="subtopic-pill" onclick="filterStoich('masa-mol', this)">3. Masa - Mol (6)</button>
+      <button class="subtopic-pill" onclick="filterStoich('masa-masa', this)">4. Masa - Masa (6)</button>
+    </div>
+
+    <div id="st-problems-container"></div>
+
+    <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:1rem; margin-top:2rem;" class="no-print">
+      <a href="nomenclatura_inorganica.html" class="btn btn-outline">← Anterior (8. Nomenclatura)</a>
+      <a href="examen.html" class="btn btn-secondary">Ir al Examen de Práctica →</a>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    document.getElementById('header-mount').innerHTML = renderNavbar('estequiometria.html');
+
+    const STOICH_PROBLEMS = [
+  {
+    "id": "st_mm_1",
+    "type": "mol-mol",
+    "equation": "2 H₂ + O₂ → 2 H₂O",
+    "question": "A partir de la ecuación balanceada: <strong>2 H₂ + O₂ → 2 H₂O</strong>, ¿cuántos moles de agua (H₂O) se producen al reaccionar completamente <strong>4.5 moles de O₂</strong> con suficiente hidrógeno?",
+    "masses": null,
+    "calc": 9.0,
+    "unit": "mol H₂O",
+    "hint": "Observa los coeficientes estequiométricos: 1 mol de O₂ produce 2 moles de H₂O. Multiplica los moles dados de O₂ por la relación molar (2 mol H₂O / 1 mol O₂)."
+  },
+  {
+    "id": "st_mm_2",
+    "type": "mol-mol",
+    "equation": "N₂ + 3 H₂ → 2 NH₃",
+    "question": "Dada la reacción de síntesis del amoníaco: <strong>N₂ + 3 H₂ → 2 NH₃</strong>, ¿cuántos moles de hidrógeno (H₂) se necesitan para producir <strong>5.6 moles de NH₃</strong>?",
+    "masses": null,
+    "calc": 8.4,
+    "unit": "mol H₂",
+    "hint": "Según la ecuación balanceada, 3 moles de H₂ producen 2 moles de NH₃. Aplica el factor estequiométrico (3 mol H₂ / 2 mol NH₃)."
+  },
+  {
+    "id": "st_mm_3",
+    "type": "mol-mol",
+    "equation": "C₃H₈ + 5 O₂ → 3 CO₂ + 4 H₂O",
+    "question": "En la combustión del propano: <strong>C₃H₈ + 5 O₂ → 3 CO₂ + 4 H₂O</strong>, si se queman <strong>2.4 moles de C₃H₈</strong>, ¿cuántos moles de dióxido de carbono (CO₂) se forman?",
+    "masses": null,
+    "calc": 7.2,
+    "unit": "mol CO₂",
+    "hint": "La relación molar indica que por cada 1 mol de C₃H₈ quemado se producen 3 moles de CO₂."
+  },
+  {
+    "id": "st_mm_4",
+    "type": "mol-mol",
+    "equation": "2 KClO₃ → 2 KCl + 3 O₂",
+    "question": "Durante la descomposición térmica del clorato de potasio: <strong>2 KClO₃ → 2 KCl + 3 O₂</strong>, ¿cuántos moles de oxígeno (O₂) se obtienen a partir de <strong>3.8 moles de KClO₃</strong>?",
+    "masses": null,
+    "calc": 5.7,
+    "unit": "mol O₂",
+    "hint": "Multiplica los moles iniciales de KClO₃ por la relación molar (3 mol O₂ / 2 mol KClO₃)."
+  },
+  {
+    "id": "st_mm_5",
+    "type": "mol-mol",
+    "equation": "4 Fe + 3 O₂ → 2 Fe₂O₃",
+    "question": "En la oxidación del hierro: <strong>4 Fe + 3 O₂ → 2 Fe₂O₃</strong>, ¿cuántos moles de hierro (Fe) se requieren para obtener <strong>3.5 moles de óxido de fierro (III) (Fe₂O₃)</strong>?",
+    "masses": null,
+    "calc": 7.0,
+    "unit": "mol Fe",
+    "hint": "La relación entre reactivo y producto es 4 moles de Fe por cada 2 moles de Fe₂O₃."
+  },
+  {
+    "id": "st_mm_6",
+    "type": "mol-mol",
+    "equation": "2 Al + 6 HCl → 2 AlCl₃ + 3 H₂",
+    "question": "Dada la reacción: <strong>2 Al + 6 HCl → 2 AlCl₃ + 3 H₂</strong>, ¿cuántos moles de hidrógeno gaseoso (H₂) se desprenden al reaccionar <strong>4.2 moles de HCl</strong>?",
+    "masses": null,
+    "calc": 2.1,
+    "unit": "mol H₂",
+    "hint": "6 moles de HCl generan 3 moles de H₂ (una proporción de 3/6 = 0.5)."
+  },
+  {
+    "id": "st_mma_1",
+    "type": "mol-masa",
+    "equation": "CaCO₃ → CaO + CO₂",
+    "question": "En la descomposición del carbonato de calcio: <strong>CaCO₃ → CaO + CO₂</strong>, ¿cuántos <strong>gramos de CO₂</strong> se producen a partir de <strong>2.5 moles de CaCO₃</strong>?",
+    "masses": "C = 12.0 g/mol, O = 16.0 g/mol",
+    "calc": 110.0,
+    "unit": "g CO₂",
+    "hint": "Paso 1: Calcula los moles de CO₂ (relación 1:1). Paso 2: Calcula la masa molar del CO₂ (12.0 + 32.0 = 44.0 g/mol) y multiplica por los moles."
+  },
+  {
+    "id": "st_mma_2",
+    "type": "mol-masa",
+    "equation": "2 Na + Cl₂ → 2 NaCl",
+    "question": "Dada la síntesis de cloruro de sodio: <strong>2 Na + Cl₂ → 2 NaCl</strong>, calcula los <strong>gramos de NaCl</strong> que se forman al reaccionar <strong>1.8 moles de Cl₂</strong>.",
+    "masses": "Na = 23.0 g/mol, Cl = 35.5 g/mol",
+    "calc": 210.6,
+    "unit": "g NaCl",
+    "hint": "1 mol de Cl₂ produce 2 moles de NaCl (3.6 mol NaCl). Luego multiplica esos moles por la masa molar del NaCl (23.0 + 35.5 = 58.5 g/mol)."
+  },
+  {
+    "id": "st_mma_3",
+    "type": "mol-masa",
+    "equation": "CH₄ + 2 O₂ → CO₂ + 2 H₂O",
+    "question": "En la combustión del metano: <strong>CH₄ + 2 O₂ → CO₂ + 2 H₂O</strong>, ¿cuántos <strong>gramos de agua (H₂O)</strong> se obtienen a partir de <strong>3.2 moles de CH₄</strong>?",
+    "masses": "H = 1.0 g/mol, O = 16.0 g/mol",
+    "calc": 115.2,
+    "unit": "g H₂O",
+    "hint": "1 mol de CH₄ produce 2 moles de H₂O. Calcula los moles de H₂O y multiplícalos por su masa molar (18.0 g/mol)."
+  },
+  {
+    "id": "st_mma_4",
+    "type": "mol-masa",
+    "equation": "2 Mg + O₂ → 2 MgO",
+    "question": "Para la reacción: <strong>2 Mg + O₂ → 2 MgO</strong>, determina la masa en <strong>gramos de MgO</strong> producida cuando reaccionan <strong>2.7 moles de Mg</strong>.",
+    "masses": "Mg = 24.3 g/mol, O = 16.0 g/mol",
+    "calc": 108.8,
+    "unit": "g MgO",
+    "hint": "La relación molar entre Mg y MgO es 2:2 (1:1). Multiplica 2.7 moles por la masa molar del MgO (24.3 + 16.0 = 40.3 g/mol)."
+  },
+  {
+    "id": "st_mma_5",
+    "type": "mol-masa",
+    "equation": "N₂ + 3 H₂ → 2 NH₃",
+    "question": "Con base en: <strong>N₂ + 3 H₂ → 2 NH₃</strong>, ¿cuántos <strong>gramos de amoníaco (NH₃)</strong> se producen a partir de <strong>4.5 moles de H₂</strong>?",
+    "masses": "N = 14.0 g/mol, H = 1.0 g/mol",
+    "calc": 51.0,
+    "unit": "g NH₃",
+    "hint": "Primero convierte 4.5 mol H₂ a moles de NH₃ multiplicando por (2/3). Después multiplica por la masa molar del NH₃ (17.0 g/mol)."
+  },
+  {
+    "id": "st_mma_6",
+    "type": "mol-masa",
+    "equation": "Zn + 2 HCl → ZnCl₂ + H₂",
+    "question": "Dada la ecuación: <strong>Zn + 2 HCl → ZnCl₂ + H₂</strong>, calcula los <strong>gramos de ZnCl₂</strong> que se obtienen al reaccionar <strong>1.4 moles de HCl</strong>.",
+    "masses": "Zn = 65.4 g/mol, Cl = 35.5 g/mol",
+    "calc": 95.5,
+    "unit": "g ZnCl₂",
+    "hint": "2 moles de HCl producen 1 mol de ZnCl₂ (0.7 mol). Multiplica por la masa molar del ZnCl₂ (65.4 + 71.0 = 136.4 g/mol)."
+  },
+  {
+    "id": "st_mam_1",
+    "type": "masa-mol",
+    "equation": "2 H₂O₂ → 2 H₂O + O₂",
+    "question": "En la descomposición del peróxido de hidrógeno: <strong>2 H₂O₂ → 2 H₂O + O₂</strong>, ¿cuántos <strong>moles de oxígeno (O₂)</strong> se producen a partir de <strong>136.0 g de H₂O₂</strong>?",
+    "masses": "H = 1.0 g/mol, O = 16.0 g/mol",
+    "calc": 2.0,
+    "unit": "mol O₂",
+    "hint": "Paso 1: Divide los 136.0 g entre la masa molar del H₂O₂ (34.0 g/mol) para hallar los moles de H₂O₂. Paso 2: Multiplica por la relación molar (1 mol O₂ / 2 mol H₂O₂)."
+  },
+  {
+    "id": "st_mam_2",
+    "type": "masa-mol",
+    "equation": "CaCO₃ + 2 HCl → CaCl₂ + H₂O + CO₂",
+    "question": "Dada la reacción: <strong>CaCO₃ + 2 HCl → CaCl₂ + H₂O + CO₂</strong>, ¿cuántos <strong>moles de HCl</strong> se necesitan para reaccionar completamente con <strong>250.0 g de CaCO₃</strong>?",
+    "masses": "Ca = 40.0 g/mol, C = 12.0 g/mol, O = 16.0 g/mol",
+    "calc": 5.0,
+    "unit": "mol HCl",
+    "hint": "Calcula la masa molar del CaCO₃ (40.0 + 12.0 + 48.0 = 100.0 g/mol), convierte los gramos a moles y multiplica por 2."
+  },
+  {
+    "id": "st_mam_3",
+    "type": "masa-mol",
+    "equation": "C₆H₁₂O₆ + 6 O₂ → 6 CO₂ + 6 H₂O",
+    "question": "En la respiración celular: <strong>C₆H₁₂O₆ + 6 O₂ → 6 CO₂ + 6 H₂O</strong>, ¿cuántos <strong>moles de CO₂</strong> se generan al metabolizar <strong>90.0 g de glucosa (C₆H₁₂O₆)</strong>?",
+    "masses": "C = 12.0 g/mol, H = 1.0 g/mol, O = 16.0 g/mol",
+    "calc": 3.0,
+    "unit": "mol CO₂",
+    "hint": "La masa molar de la glucosa es 180.0 g/mol. Divide 90.0 g entre 180.0 g/mol y luego multiplica por 6 moles de CO₂."
+  },
+  {
+    "id": "st_mam_4",
+    "type": "masa-mol",
+    "equation": "2 NaOH + H₂SO₄ → Na₂SO₄ + 2 H₂O",
+    "question": "En la neutralización: <strong>2 NaOH + H₂SO₄ → Na₂SO₄ + 2 H₂O</strong>, ¿cuántos <strong>moles de H₂SO₄</strong> se requieren para neutralizar <strong>120.0 g de NaOH</strong>?",
+    "masses": "Na = 23.0 g/mol, O = 16.0 g/mol, H = 1.0 g/mol",
+    "calc": 1.5,
+    "unit": "mol H₂SO₄",
+    "hint": "La masa molar del NaOH es 40.0 g/mol (120.0 / 40.0 = 3.0 mol NaOH). Luego aplica la proporción (1 mol H₂SO₄ / 2 mol NaOH)."
+  },
+  {
+    "id": "st_mam_5",
+    "type": "masa-mol",
+    "equation": "Fe₂O₃ + 3 CO → 2 Fe + 3 CO₂",
+    "question": "En la reducción del mineral de hierro: <strong>Fe₂O₃ + 3 CO → 2 Fe + 3 CO₂</strong>, ¿cuántos <strong>moles de hierro (Fe)</strong> se obtienen a partir de <strong>320.0 g de Fe₂O₃</strong>?",
+    "masses": "Fe = 56.0 g/mol, O = 16.0 g/mol",
+    "calc": 4.0,
+    "unit": "mol Fe",
+    "hint": "Masa molar de Fe₂O₃ = 112.0 + 48.0 = 160.0 g/mol. Convierte 320.0 g a moles y multiplica por 2."
+  },
+  {
+    "id": "st_mam_6",
+    "type": "masa-mol",
+    "equation": "2 KClO₃ → 2 KCl + 3 O₂",
+    "question": "Dada la reacción: <strong>2 KClO₃ → 2 KCl + 3 O₂</strong>, determina cuántos <strong>moles de O₂</strong> se liberan al descomponer <strong>245.0 g de KClO₃</strong>.",
+    "masses": "K = 39.0 g/mol, Cl = 35.5 g/mol, O = 16.0 g/mol",
+    "calc": 3.0,
+    "unit": "mol O₂",
+    "hint": "Masa molar de KClO₃ = 39.0 + 35.5 + 48.0 = 122.5 g/mol. Divide 245.0 g entre 122.5 g/mol y multiplica por (3/2)."
+  },
+  {
+    "id": "st_mama_1",
+    "type": "masa-masa",
+    "equation": "2 H₂ + O₂ → 2 H₂O",
+    "question": "Dada la ecuación: <strong>2 H₂ + O₂ → 2 H₂O</strong>, ¿cuántos <strong>gramos de agua (H₂O)</strong> se producen al reaccionar completamente <strong>16.0 g de oxígeno (O₂)</strong>?",
+    "masses": "H = 1.0 g/mol, O = 16.0 g/mol",
+    "calc": 18.0,
+    "unit": "g H₂O",
+    "hint": "1) Convierte 16.0 g de O₂ a moles (masa molar O₂ = 32.0 g/mol). 2) Multiplica por (2 mol H₂O / 1 mol O₂). 3) Multiplica por la masa molar del H₂O (18.0 g/mol)."
+  },
+  {
+    "id": "st_mama_2",
+    "type": "masa-masa",
+    "equation": "CaCO₃ → CaO + CO₂",
+    "question": "En la calcinación de la piedra caliza: <strong>CaCO₃ → CaO + CO₂</strong>, calcula los <strong>gramos de óxido de calcio (CaO)</strong> que se obtienen a partir de <strong>150.0 g de CaCO₃</strong>.",
+    "masses": "Ca = 40.0 g/mol, C = 12.0 g/mol, O = 16.0 g/mol",
+    "calc": 84.0,
+    "unit": "g CaO",
+    "hint": "Masa molar CaCO₃ = 100.0 g/mol; masa molar CaO = 56.0 g/mol. La relación molar es 1:1."
+  },
+  {
+    "id": "st_mama_3",
+    "type": "masa-masa",
+    "equation": "N₂ + 3 H₂ → 2 NH₃",
+    "question": "Según la reacción: <strong>N₂ + 3 H₂ → 2 NH₃</strong>, ¿cuántos <strong>gramos de amoníaco (NH₃)</strong> se producen a partir de <strong>56.0 g de nitrógeno (N₂)</strong>?",
+    "masses": "N = 14.0 g/mol, H = 1.0 g/mol",
+    "calc": 68.0,
+    "unit": "g NH₃",
+    "hint": "1) 56.0 g de N₂ equivalen a 2.0 moles (M = 28.0 g/mol). 2) 2.0 mol N₂ producen 4.0 mol NH₃. 3) Multiplica 4.0 mol por 17.0 g/mol."
+  },
+  {
+    "id": "st_mama_4",
+    "type": "masa-masa",
+    "equation": "CH₄ + 2 O₂ → CO₂ + 2 H₂O",
+    "question": "En la combustión completa del metano: <strong>CH₄ + 2 O₂ → CO₂ + 2 H₂O</strong>, ¿cuántos <strong>gramos de dióxido de carbono (CO₂)</strong> se forman al quemar <strong>48.0 g de CH₄</strong>?",
+    "masses": "C = 12.0 g/mol, H = 1.0 g/mol, O = 16.0 g/mol",
+    "calc": 132.0,
+    "unit": "g CO₂",
+    "hint": "Masa molar CH₄ = 16.0 g/mol (48.0 g = 3.0 mol). Relación 1:1 con CO₂ (masa molar = 44.0 g/mol)."
+  },
+  {
+    "id": "st_mama_5",
+    "type": "masa-masa",
+    "equation": "2 Al + 3 Cl₂ → 2 AlCl₃",
+    "question": "Dada la ecuación: <strong>2 Al + 3 Cl₂ → 2 AlCl₃</strong>, ¿cuántos <strong>gramos de tricloruro de aluminio (AlCl₃)</strong> se producen al reaccionar <strong>54.0 g de aluminio (Al)</strong>?",
+    "masses": "Al = 27.0 g/mol, Cl = 35.5 g/mol",
+    "calc": 267.0,
+    "unit": "g AlCl₃",
+    "hint": "54.0 g de Al son 2.0 moles (M = 27.0 g/mol). La relación molar Al:AlCl₃ es 2:2. Multiplica 2.0 moles por la masa molar del AlCl₃ (133.5 g/mol)."
+  },
+  {
+    "id": "st_mama_6",
+    "type": "masa-masa",
+    "equation": "Mg + 2 HCl → MgCl₂ + H₂",
+    "question": "Para la reacción: <strong>Mg + 2 HCl → MgCl₂ + H₂</strong>, determina cuántos <strong>gramos de HCl</strong> se necesitan para reaccionar completamente con <strong>36.5 g de magnesio (Mg)</strong>.",
+    "masses": "Mg = 24.3 g/mol, H = 1.0 g/mol, Cl = 35.5 g/mol",
+    "calc": 109.7,
+    "unit": "g HCl",
+    "hint": "1) Divide 36.5 g entre 24.3 g/mol para obtener los moles de Mg. 2) Multiplica por 2 para hallar los moles de HCl. 3) Multiplica por 36.5 g/mol (masa molar de HCl)."
+  }
+];
+    const STOICH_STORAGE_KEY = 'prepapractica_estequiometria_solved';
+
+    const TYPE_LABELS = {
+      "mol-mol": "Relación Mol - Mol",
+      "mol-masa": "Relación Mol - Masa",
+      "masa-mol": "Relación Masa - Mol",
+      "masa-masa": "Relación Masa - Masa"
+    };
+
+    function getStSolved() {
+      try { return JSON.parse(localStorage.getItem(STOICH_STORAGE_KEY)) || {}; }
+      catch (e) { return {}; }
+    }
+
+    function saveStSolved(id) {
+      const s = getStSolved();
+      s[id] = true;
+      localStorage.setItem(STOICH_STORAGE_KEY, JSON.stringify(s));
+      updateStProgress();
+    }
+
+    function updateStProgress() {
+      const s = getStSolved();
+      const total = STOICH_PROBLEMS.length;
+      const done = STOICH_PROBLEMS.filter(p => s[p.id]).length;
+      const pct = Math.round((done / total) * 100);
+      document.getElementById('st-progress-text').textContent = `${done} de ${total} problemas (${pct}%)`;
+      document.getElementById('st-progress-bar').style.width = `${pct}%`;
+    }
+
+    function renderStoichProblems() {
+      const container = document.getElementById('st-problems-container');
+      const solvedMap = getStSolved();
+      const groups = ["mol-mol", "mol-masa", "masa-mol", "masa-masa"];
+
+      let html = '';
+      groups.forEach((grp, gIdx) => {
+        const list = STOICH_PROBLEMS.filter(p => p.type === grp);
+        html += `<section class="subtopic-block" data-sttype="${grp}">
+          <div class="subtopic-header">
+            <h2>${gIdx + 1}. ${TYPE_LABELS[grp]}</h2>
+            <span style="font-size:0.84rem; color:var(--muted); font-weight:600;">Redondear a 1 decimal</span>
+          </div>`;
+
+        list.forEach((p, idx) => {
+          const isSolved = !!solvedMap[p.id];
+          html += `
+            <div class="exercise-card ${isSolved ? 'solved' : ''}" id="card-${p.id}">
+              <span class="exercise-type-tag">${TYPE_LABELS[grp]} • Problema ${idx + 1}</span>
+              <div class="eq-banner">Ecuación balanceada: ${p.equation}</div>
+              ${p.masses ? `<div class="masses-chip">⚛️ Masas atómicas: ${p.masses}</div>` : ''}
+              <div class="exercise-q">${p.question}</div>
+              <div class="input-unit-row">
+                <input type="number" step="0.1" class="fill-input" style="max-width:220px;" id="in-${p.id}" placeholder="Ej. 12.5" onkeydown="if(event.key==='Enter') verifyStoich('${p.id}', ${p.calc})">
+                <span class="unit-label">${p.unit}</span>
+              </div>
+              <div class="exercise-actions">
+                <button type="button" class="btn btn-primary" onclick="verifyStoich('${p.id}', ${p.calc})">Verificar resultado</button>
+                <button type="button" class="btn btn-hint" onclick="toggleStHint('${p.id}')">💡 Ver procedimiento guía</button>
+              </div>
+              <div class="hint-box" id="hint-${p.id}"><strong>Guía paso a paso:</strong> ${p.hint}</div>
+              <div class="feedback-box" id="fb-${p.id}"></div>
+            </div>
+          `;
+        });
+
+        html += `</section>`;
+      });
+
+      container.innerHTML = html;
+      updateStProgress();
+    }
+
+    function filterStoich(typeVal, btn) {
+      document.querySelectorAll('#st-pills .subtopic-pill').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('#st-problems-container .subtopic-block').forEach(sec => {
+        sec.style.display = (typeVal === 'ALL' || sec.dataset.sttype === typeVal) ? 'block' : 'none';
+      });
+    }
+
+    function toggleStHint(id) {
+      const el = document.getElementById('hint-' + id);
+      if (el) el.style.display = el.style.display === 'block' ? 'none' : 'block';
+    }
+
+    function verifyStoich(id, expected) {
+      const raw = document.getElementById('in-' + id).value.trim().replace(',', '.');
+      const fb = document.getElementById('fb-' + id);
+      const card = document.getElementById('card-' + id);
+
+      if (!raw || isNaN(Number(raw))) {
+        fb.className = 'feedback-box error';
+        fb.innerHTML = '⚠️ Escribe un valor numérico redondeado a 1 decimal antes de verificar.';
+        return;
+      }
+
+      const userVal = Math.round(Number(raw) * 10) / 10;
+      // Allow a tiny +/- 0.1 rounding tolerance in case of intermediate rounding
+      if (Math.abs(userVal - expected) <= 0.1001) {
+        fb.className = 'feedback-box success';
+        fb.innerHTML = `✅ <strong>¡Correcto!</strong> Resultado esperado: <strong>${expected.toFixed(1)}</strong>.`;
+        card.classList.add('solved');
+        saveStSolved(id);
+      } else {
+        fb.className = 'feedback-box error';
+        fb.innerHTML = '❌ <strong>Revisa tus cálculos.</strong> Verifica la masa molar (suma de masas atómicas × subíndices), la relación de coeficientes de la ecuación balanceada y redondea a 1 decimal.';
+      }
+    }
+
+    renderStoichProblems();
+  </script>
+</body>
+</html>
