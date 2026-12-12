@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PrepaPráctica | Química I - Balanceo de Ecuaciones</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .bal-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.85rem;
+      align-items: center;
+      justify-content: space-between;
+      background: #f1f5f9;
+      padding: 0.85rem 1.1rem;
+      border-radius: 12px;
+      margin-bottom: 1.25rem;
+    }
+    .bal-toolbar select {
+      padding: 0.45rem 0.8rem;
+      border-radius: 8px;
+      border: 1.5px solid #cbd5e1;
+      font-size: 0.9rem;
+      background: #ffffff;
+      font-weight: 600;
+    }
+    .eq-stage {
+      background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
+      border: 2px solid #bfdbfe;
+      border-radius: 16px;
+      padding: 1.75rem 1.25rem;
+      margin: 1rem 0 1.4rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.65rem;
+    }
+    .term-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 0.45rem 0.75rem;
+      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.04);
+    }
+    .coeff-box {
+      width: 58px;
+      height: 44px;
+      text-align: center;
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--primary);
+      border: 2px solid #93c5fd;
+      border-radius: 8px;
+      background: #eff6ff;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .coeff-box:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #ffffff;
+    }
+    .chem-species {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: #0f172a;
+      letter-spacing: 0.3px;
+    }
+    .op-symbol {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: #475569;
+      padding: 0 0.25rem;
+    }
+    .arrow-symbol {
+      font-size: 1.9rem;
+      font-weight: 900;
+      color: var(--secondary);
+      padding: 0 0.45rem;
+    }
+    .atom-balance-card {
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 1rem 1.2rem;
+      margin-bottom: 1.25rem;
+    }
+    .atom-balance-card h3 {
+      font-size: 0.96rem;
+      color: var(--primary);
+      margin-bottom: 0.65rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .atom-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    .atom-table th, .atom-table td {
+      border: 1px solid #e2e8f0;
+      padding: 0.5rem 0.75rem;
+      text-align: center;
+    }
+    .atom-table th {
+      background: #f1f5f9;
+      color: #1e293b;
+      font-weight: 700;
+    }
+    .status-ok {
+      color: var(--success);
+      font-weight: 800;
+    }
+    .status-diff {
+      color: var(--danger);
+      font-weight: 700;
+    }
+    .type-pill-badge {
+      display: inline-block;
+      background: #e0e7ff;
+      color: #3730a3;
+      font-size: 0.8rem;
+      font-weight: 800;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      text-transform: uppercase;
+    }
+  </style>
+</head>
+<body>
+  <div id="header-mount"></div>
+
+  <main>
+    <section class="hero">
+      <h1>⚖️ Balanceador Interactivo de Ecuaciones Químicas</h1>
+      <p>Ajusta los coeficientes estequiométricos enteros mínimos (del <strong>1 al 12</strong>) para cumplir la <strong>Ley de Conservación de la Materia</strong> en un banco de <strong>50 ecuaciones</strong> de síntesis, descomposición, sustitución simple, doble sustitución y combustión.</p>
+      <div style="margin-top: 1rem;">
+        <div class="progress-meta" style="margin-bottom:0.3rem;">
+          <span>Progreso en Balanceo de Ecuaciones</span>
+          <span id="bal-progress-text">0 de 50 ecuaciones (0%)</span>
+        </div>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill" id="bal-progress-bar"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="exercise-card" style="padding: 1.5rem;">
+      <div class="bal-toolbar">
+        <div>
+          <label for="rxn-type-filter" style="font-weight:700; font-size:0.88rem; margin-right:0.35rem;">Tipo de reacción:</label>
+          <select id="rxn-type-filter" onchange="resetBalQueueAndNext()">
+            <option value="ALL">Todas las reacciones (50 ecuaciones)</option>
+            <option value="Síntesis">Síntesis (10)</option>
+            <option value="Descomposición">Descomposición (10)</option>
+            <option value="Sustitución simple">Sustitución simple (10)</option>
+            <option value="Doble sustitución">Doble sustitución (10)</option>
+            <option value="Combustión">Combustión (10)</option>
+          </select>
+        </div>
+        <div style="font-size:0.88rem; font-weight:700; color:#334155;">
+          Resueltas en sesión: <span id="bal-session-score" style="color:var(--success);">0</span>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+        <span class="exercise-type-tag" id="bal-eq-id">Ecuación 1</span>
+        <span class="type-pill-badge" id="bal-rxn-badge">Tipo</span>
+      </div>
+
+      <!-- Escenario interactivo de coeficientes -->
+      <div class="eq-stage" id="bal-eq-stage"></div>
+
+      <!-- Conteo en tiempo real de átomos -->
+      <div class="atom-balance-card">
+        <h3>
+          <span>🧮 Conteo de Átomos en Tiempo Real (Reactivos vs. Productos)</span>
+          <label style="font-size:0.82rem; font-weight:600; color:#475569; cursor:pointer;">
+            <input type="checkbox" id="toggle-live-table" checked onchange="toggleLiveTable()"> Mostrar conteo automático
+          </label>
+        </h3>
+        <div id="live-table-wrap">
+          <table class="atom-table">
+            <thead>
+              <tr>
+                <th>Elemento</th>
+                <th>Átomos en Reactivos</th>
+                <th>Átomos en Productos</th>
+                <th>Estado</th>
+              </tr>
+            </thead>
+            <tbody id="atom-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="exercise-actions">
+        <button type="button" class="btn btn-primary" onclick="verifyEquationBalance()">Verificar balanceo</button>
+        <button type="button" class="btn btn-hint" onclick="toggleBalHint()">💡 Ver estrategia de balanceo</button>
+        <button type="button" class="btn btn-outline" onclick="clearCoefficients()">Limpiar coeficientes</button>
+        <button type="button" class="btn btn-secondary" onclick="nextEquation()">Siguiente ecuación →</button>
+      </div>
+
+      <div class="hint-box" id="bal-hint-box"></div>
+      <div class="feedback-box" id="bal-fb-box"></div>
+    </section>
+
+    <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:1rem; margin-top:2rem;" class="no-print">
+      <a href="nomenclatura_inorganica.html" class="btn btn-outline">← Anterior (8. Nomenclatura)</a>
+      <a href="estequiometria.html" class="btn btn-primary">Siguiente: 10. Estequiometría →</a>
+    </div>
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    document.getElementById('header-mount').innerHTML = renderNavbar('balanceo_ecuaciones.html');
+
+    const EQUATIONS_DB = [
+  {
+    "id": "eq_01",
+    "type": "Síntesis",
+    "reactants": [
+      "H2",
+      "O2"
+    ],
+    "products": [
+      "H2O"
+    ],
+    "coeffs": [
+      2,
+      1,
+      2
+    ]
+  },
+  {
+    "id": "eq_02",
+    "type": "Síntesis",
+    "reactants": [
+      "N2",
+      "H2"
+    ],
+    "products": [
+      "NH3"
+    ],
+    "coeffs": [
+      1,
+      3,
+      2
+    ]
+  },
+  {
+    "id": "eq_03",
+    "type": "Síntesis",
+    "reactants": [
+      "Na",
+      "Cl2"
+    ],
+    "products": [
+      "NaCl"
+    ],
+    "coeffs": [
+      2,
+      1,
+      2
+    ]
+  },
+  {
+    "id": "eq_04",
+    "type": "Síntesis",
+    "reactants": [
+      "Fe",
+      "O2"
+    ],
+    "products": [
+      "Fe2O3"
+    ],
+    "coeffs": [
+      4,
+      3,
+      2
+    ]
+  },
+  {
+    "id": "eq_05",
+    "type": "Síntesis",
+    "reactants": [
+      "Al",
+      "O2"
+    ],
+    "products": [
+      "Al2O3"
+    ],
+    "coeffs": [
+      4,
+      3,
+      2
+    ]
+  },
+  {
+    "id": "eq_06",
+    "type": "Síntesis",
+    "reactants": [
+      "Mg",
+      "O2"
+    ],
+    "products": [
+      "MgO"
+    ],
+    "coeffs": [
+      2,
+      1,
+      2
+    ]
+  },
+  {
+    "id": "eq_07",
+    "type": "Síntesis",
+    "reactants": [
+      "SO2",
+      "O2"
+    ],
+    "products": [
+      "SO3"
+    ],
+    "coeffs": [
+      2,
+      1,
+      2
+    ]
+  },
+  {
+    "id": "eq_08",
+    "type": "Síntesis",
+    "reactants": [
+      "P4",
+      "O2"
+    ],
+    "products": [
+      "P2O5"
+    ],
+    "coeffs": [
+      1,
+      5,
+      2
+    ]
+  },
+  {
+    "id": "eq_09",
+    "type": "Síntesis",
+    "reactants": [
+      "Al",
+      "Cl2"
+    ],
+    "products": [
+      "AlCl3"
+    ],
+    "coeffs": [
+      2,
+      3,
+      2
+    ]
+  },
+  {
+    "id": "eq_10",
+    "type": "Síntesis",
+    "reactants": [
+      "K",
+      "N2"
+    ],
+    "products": [
+      "K3N"
+    ],
+    "coeffs": [
+      6,
+      1,
+      2
+    ]
+  },
+  {
+    "id": "eq_11",
+    "type": "Descomposición",
+    "reactants": [
+      "H2O2"
+    ],
+    "products": [
+      "H2O",
+      "O2"
+    ],
+    "coeffs": [
+      2,
+      2,
+      1
+    ]
+  },
+  {
+    "id": "eq_12",
+    "type": "Descomposición",
+    "reactants": [
+      "KClO3"
+    ],
+    "products": [
+      "KCl",
+      "O2"
+    ],
+    "coeffs": [
+      2,
+      2,
+      3
+    ]
+  },
+  {
+    "id": "eq_13",
+    "type": "Descomposición",
+    "reactants": [
+      "HgO"
+    ],
+    "products": [
+      "Hg",
+      "O2"
+    ],
+    "coeffs": [
+      2,
+      2,
+      1
+    ]
+  },
+  {
+    "id": "eq_14",
+    "type": "Descomposición",
+    "reactants": [
+      "NaHCO3"
+    ],
+    "products": [
+      "Na2CO3",
+      "H2O",
+      "CO2"
+    ],
+    "coeffs": [
+      2,
+      1,
+      1,
+      1
+    ]
+  },
+  {
+    "id": "eq_15",
+    "type": "Descomposición",
+    "reactants": [
+      "NaN3"
+    ],
+    "products": [
+      "Na",
+      "N2"
+    ],
+    "coeffs": [
+      2,
+      2,
+      3
+    ]
+  },
+  {
+    "id": "eq_16",
+    "type": "Descomposición",
+    "reactants": [
+      "NH4NO3"
+    ],
+    "products": [
+      "N2O",
+      "H2O"
+    ],
+    "coeffs": [
+      1,
+      1,
+      2
+    ]
+  },
+  {
+    "id": "eq_17",
+    "type": "Descomposición",
+    "reactants": [
+      "Al(OH)3"
+    ],
+    "products": [
+      "Al2O3",
+      "H2O"
+    ],
+    "coeffs": [
+      2,
+      1,
+      3
+    ]
+  },
+  {
+    "id": "eq_18",
+    "type": "Descomposición",
+    "reactants": [
+      "Pb(NO3)2"
+    ],
+    "products": [
+      "PbO",
+      "NO2",
+      "O2"
+    ],
+    "coeffs": [
+      2,
+      2,
+      4,
+      1
+    ]
+  },
+  {
+    "id": "eq_19",
+    "type": "Descomposición",
+    "reactants": [
+      "Ag2O"
+    ],
+    "products": [
+      "Ag",
+      "O2"
+    ],
+    "coeffs": [
+      2,
+      4,
+      1
+    ]
+  },
+  {
+    "id": "eq_20",
+    "type": "Descomposición",
+    "reactants": [
+      "(NH4)2Cr2O7"
+    ],
+    "products": [
+      "Cr2O3",
+      "N2",
+      "H2O"
+    ],
+    "coeffs": [
+      1,
+      1,
+      1,
+      4
+    ]
+  },
+  {
+    "id": "eq_21",
+    "type": "Sustitución simple",
+    "reactants": [
+      "Zn",
+      "HCl"
+    ],
+    "products": [
+      "ZnCl2",
+      "H2"
+    ],
+    "coeffs": [
+      1,
+      2,
+      1,
+      1
+    ]
+  },
+  {
+    "id": "eq_22",
+    "type": "Sustitución simple",
+    "reactants": [
+      "Al",
+      "H2SO4"
+    ],
+    "products": [
+      "Al2(SO4)3",
+      "H2"
+    ],
+    "coeffs": [
+      2,
+      3,
+      1,
+      3
+    ]
+  },
+  {
+    "id": "eq_23",
+    "type": "Sustitución simple",
+    "reactants": [
+      "Fe",
+      "CuSO4"
+    ],
+    "products": [
+      "Fe2(SO4)3",
+      "Cu"
+    ],
+    "coeffs": [
+      2,
+      3,
+      1,
+      3
+    ]
+  },
+  {
+    "id": "eq_24",
+    "type": "Sustitución simple",
+    "reactants": [
+      "Cu",
+      "AgNO3"
+    ],
+    "products": [
+      "Cu(NO3)2",
+      "Ag"
+    ],
+    "coeffs": [
+      1,
+      2,
+      1,
+      2
+    ]
+  },
+  {
+    "id": "eq_25",
+    "type": "Sustitución simple",
+    "reactants": [
+      "Na",
+      "H2O"
+    ],
+    "products": [
+      "NaOH",
+      "H2"
+    ],
+    "coeffs": [
+      2,
+      2,
+      2,
+      1
+    ]
+  },
+  {
+    "id": "eq_26",
+    "type": "Sustitución simple",
+    "reactants": [
+      "Cl2",
+      "NaBr"
+    ],
+    "products": [
+      "NaCl",
+      "Br2"
+    ],
+    "coeffs": [
+      1,
+      2,
+      2,
+      1
+    ]
+  },
+  {
+    "id": "eq_27",
+    "type": "Sustitución simple",
+    "reactants": [
+      "Al",
+      "Fe2O3"
+    ],
+    "products": [
+      "Al2O3",
+      "Fe"
+    ],
+    "coeffs": [
+      2,
+      1,
+      1,
+      2
+    ]
+  },
+  {
+    "id": "eq_28",
+    "type": "Sustitución simple",
+    "reactants": [
+      "Mg",
+      "H3PO4"
+    ],
+    "products": [
+      "Mg3(PO4)2",
+      "H2"
+    ],
+    "coeffs": [
+      3,
+      2,
+      1,
+      3
+    ]
+  },
+  {
+    "id": "eq_29",
+    "type": "Sustitución simple",
+    "reactants": [
+      "Fe2O3",
+      "CO"
+    ],
+    "products": [
+      "Fe",
+      "CO2"
+    ],
+    "coeffs": [
+      1,
+      3,
+      2,
+      3
+    ]
+  },
+  {
+    "id": "eq_30",
+    "type": "Sustitución simple",
+    "reactants": [
+      "Al",
+      "HCl"
+    ],
+    "products": [
+      "AlCl3",
+      "H2"
+    ],
+    "coeffs": [
+      2,
+      6,
+      2,
+      3
+    ]
+  },
+  {
+    "id": "eq_31",
+    "type": "Doble sustitución",
+    "reactants": [
+      "AgNO3",
+      "NaCl"
+    ],
+    "products": [
+      "AgCl",
+      "NaNO3"
+    ],
+    "coeffs": [
+      1,
+      1,
+      1,
+      1
+    ]
+  },
+  {
+    "id": "eq_32",
+    "type": "Doble sustitución",
+    "reactants": [
+      "NaOH",
+      "H2SO4"
+    ],
+    "products": [
+      "Na2SO4",
+      "H2O"
+    ],
+    "coeffs": [
+      2,
+      1,
+      1,
+      2
+    ]
+  },
+  {
+    "id": "eq_33",
+    "type": "Doble sustitución",
+    "reactants": [
+      "Ca(OH)2",
+      "HCl"
+    ],
+    "products": [
+      "CaCl2",
+      "H2O"
+    ],
+    "coeffs": [
+      1,
+      2,
+      1,
+      2
+    ]
+  },
+  {
+    "id": "eq_34",
+    "type": "Doble sustitución",
+    "reactants": [
+      "Al(OH)3",
+      "H2SO4"
+    ],
+    "products": [
+      "Al2(SO4)3",
+      "H2O"
+    ],
+    "coeffs": [
+      2,
+      3,
+      1,
+      6
+    ]
+  },
+  {
+    "id": "eq_35",
+    "type": "Doble sustitución",
+    "reactants": [
+      "FeCl3",
+      "NaOH"
+    ],
+    "products": [
+      "Fe(OH)3",
+      "NaCl"
+    ],
+    "coeffs": [
+      1,
+      3,
+      1,
+      3
+    ]
+  },
+  {
+    "id": "eq_36",
+    "type": "Doble sustitución",
+    "reactants": [
+      "CaCl2",
+      "Na3PO4"
+    ],
+    "products": [
+      "Ca3(PO4)2",
+      "NaCl"
+    ],
+    "coeffs": [
+      3,
+      2,
+      1,
+      6
+    ]
+  },
+  {
+    "id": "eq_37",
+    "type": "Doble sustitución",
+    "reactants": [
+      "Pb(NO3)2",
+      "KI"
+    ],
+    "products": [
+      "PbI2",
+      "KNO3"
+    ],
+    "coeffs": [
+      1,
+      2,
+      1,
+      2
+    ]
+  },
+  {
+    "id": "eq_38",
+    "type": "Doble sustitución",
+    "reactants": [
+      "BaCl2",
+      "Al2(SO4)3"
+    ],
+    "products": [
+      "BaSO4",
+      "AlCl3"
+    ],
+    "coeffs": [
+      3,
+      1,
+      3,
+      2
+    ]
+  },
+  {
+    "id": "eq_39",
+    "type": "Doble sustitución",
+    "reactants": [
+      "CaCO3",
+      "HCl"
+    ],
+    "products": [
+      "CaCl2",
+      "H2O",
+      "CO2"
+    ],
+    "coeffs": [
+      1,
+      2,
+      1,
+      1,
+      1
+    ]
+  },
+  {
+    "id": "eq_40",
+    "type": "Doble sustitución",
+    "reactants": [
+      "Fe2(SO4)3",
+      "KOH"
+    ],
+    "products": [
+      "Fe(OH)3",
+      "K2SO4"
+    ],
+    "coeffs": [
+      1,
+      6,
+      2,
+      3
+    ]
+  },
+  {
+    "id": "eq_41",
+    "type": "Combustión",
+    "reactants": [
+      "CH4",
+      "O2"
+    ],
+    "products": [
+      "CO2",
+      "H2O"
+    ],
+    "coeffs": [
+      1,
+      2,
+      1,
+      2
+    ]
+  },
+  {
+    "id": "eq_42",
+    "type": "Combustión",
+    "reactants": [
+      "C2H6",
+      "O2"
+    ],
+    "products": [
+      "CO2",
+      "H2O"
+    ],
+    "coeffs": [
+      2,
+      7,
+      4,
+      6
+    ]
+  },
+  {
+    "id": "eq_43",
+    "type": "Combustión",
+    "reactants": [
+      "C3H8",
+      "O2"
+    ],
+    "products": [
+      "CO2",
+      "H2O"
+    ],
+    "coeffs": [
+      1,
+      5,
+      3,
+      4
+    ]
+  },
+  {
+    "id": "eq_44",
+    "type": "Combustión",
+    "reactants": [
+      "C4H8",
+      "O2"
+    ],
+    "products": [
+      "CO2",
+      "H2O"
+    ],
+    "coeffs": [
+      1,
+      6,
+      4,
+      4
+    ]
+  },
+  {
+    "id": "eq_45",
+    "type": "Combustión",
+    "reactants": [
+      "C5H12",
+      "O2"
+    ],
+    "products": [
+      "CO2",
+      "H2O"
+    ],
+    "coeffs": [
+      1,
+      8,
+      5,
+      6
+    ]
+  },
+  {
+    "id": "eq_46",
+    "type": "Combustión",
+    "reactants": [
+      "C7H16",
+      "O2"
+    ],
+    "products": [
+      "CO2",
+      "H2O"
+    ],
+    "coeffs": [
+      1,
+      11,
+      7,
+      8
+    ]
+  },
+  {
+    "id": "eq_47",
+    "type": "Combustión",
+    "reactants": [
+      "C2H2",
+      "O2"
+    ],
+    "products": [
+      "CO2",
+      "H2O"
+    ],
+    "coeffs": [
+      2,
+      5,
+      4,
+      2
+    ]
+  },
+  {
+    "id": "eq_48",
+    "type": "Combustión",
+    "reactants": [
+      "C2H5OH",
+      "O2"
+    ],
+    "products": [
+      "CO2",
+      "H2O"
+    ],
+    "coeffs": [
+      1,
+      3,
+      2,
+      3
+    ]
+  },
+  {
+    "id": "eq_49",
+    "type": "Combustión",
+    "reactants": [
+      "CH3OH",
+      "O2"
+    ],
+    "products": [
+      "CO2",
+      "H2O"
+    ],
+    "coeffs": [
+      2,
+      3,
+      2,
+      4
+    ]
+  },
+  {
+    "id": "eq_50",
+    "type": "Combustión",
+    "reactants": [
+      "C3H7OH",
+      "O2"
+    ],
+    "products": [
+      "CO2",
+      "H2O"
+    ],
+    "coeffs": [
+      2,
+      9,
+      6,
+      8
+    ]
+  }
+];
+    const BAL_STORAGE_KEY = 'prepapractica_balanceo_solved';
+
+    let balQueue = [];
+    let currentEq = null;
+    let sessionSolvedCount = 0;
+    let currentSolvedFlag = false;
+
+    const TYPE_HINTS = {
+      "Síntesis": "Dos o más reactivos se combinan para formar un solo producto (A + B → AB). Comienza ajustando el elemento que aparece en mayor proporción en el producto.",
+      "Descomposición": "Un solo compuesto se fragmenta en dos o más sustancias más simples (AB → A + B). Ajusta primero los metales o no metales distintos de H y O.",
+      "Sustitución simple": "Un elemento libre desplaza a otro en un compuesto (A + BC → AC + B). Verifica primero los aniones poliatómicos (como SO₄²⁻ o PO₄³⁻) como bloques completos.",
+      "Doble sustitución": "Intercambio de cationes y aniones entre dos compuestos (AB + CD → AD + CB). Balancea por tanteo siguiendo el orden: Metales → No metales → Hidrógeno → Oxígeno.",
+      "Combustión": "Un compuesto orgánico reacciona con O₂ produciendo CO₂ y H₂O. Sigue estrictamente el orden: 1) Carbono (C), 2) Hidrógeno (H) y al final 3) Oxígeno (O). Si el oxígeno requiere un número impar de átomos, multiplica toda la ecuación por 2."
+    };
+
+    function getBalSolved() {
+      try { return JSON.parse(localStorage.getItem(BAL_STORAGE_KEY)) || {}; }
+      catch (e) { return {}; }
+    }
+
+    function saveBalSolved(id) {
+      const s = getBalSolved();
+      s[id] = true;
+      localStorage.setItem(BAL_STORAGE_KEY, JSON.stringify(s));
+      updateBalProgress();
+    }
+
+    function updateBalProgress() {
+      const s = getBalSolved();
+      const total = EQUATIONS_DB.length;
+      const done = EQUATIONS_DB.filter(eq => s[eq.id]).length;
+      const pct = Math.round((done / total) * 100);
+      document.getElementById('bal-progress-text').textContent = `${done} de ${total} ecuaciones (${pct}%)`;
+      document.getElementById('bal-progress-bar').style.width = `${pct}%`;
+    }
+
+    function formatFormulaHTML(f) {
+      return f.replace(/(\d+)/g, '<sub>$1</sub>');
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    // Parser de átomos por fórmula (soporta paréntesis como Al2(SO4)3 o (NH4)2Cr2O7)
+    function countAtomsInFormula(formula) {
+      const tokens = formula.match(/([A-Z][a-z]?|\(|\)|\d+)/g) || [];
+      const stack = [{}];
+      let i = 0;
+      while (i < tokens.length) {
+        const tok = tokens[i];
+        if (tok === '(') {
+          stack.push({});
+          i++;
+        } else if (tok === ')') {
+          const top = stack.pop();
+          let mult = 1;
+          if (i + 1 < tokens.length && /^\d+$/.test(tokens[i + 1])) {
+            mult = parseInt(tokens[i + 1], 10);
+            i++;
+          }
+          const current = stack[stack.length - 1];
+          for (const el in top) {
+            current[el] = (current[el] || 0) + top[el] * mult;
+          }
+          i++;
+        } else if (/^[A-Z][a-z]?$/.test(tok)) {
+          let mult = 1;
+          if (i + 1 < tokens.length && /^\d+$/.test(tokens[i + 1])) {
+            mult = parseInt(tokens[i + 1], 10);
+            i++;
+          }
+          const current = stack[stack.length - 1];
+          current[tok] = (current[tok] || 0) + mult;
+          i++;
+        } else {
+          i++;
+        }
+      }
+      return stack[0];
+    }
+
+    function getFilteredPool() {
+      const val = document.getElementById('rxn-type-filter').value;
+      return val === 'ALL' ? EQUATIONS_DB : EQUATIONS_DB.filter(eq => eq.type === val);
+    }
+
+    function resetBalQueueAndNext() {
+      balQueue = [];
+      nextEquation();
+    }
+
+    function nextEquation() {
+      const pool = getFilteredPool();
+      if (balQueue.length === 0) {
+        balQueue = shuffle(pool);
+        if (balQueue.length > 1 && currentEq && balQueue[0].id === currentEq.id) {
+          balQueue.push(balQueue.shift());
+        }
+      }
+      currentEq = balQueue.shift();
+      currentSolvedFlag = false;
+
+      const solvedMap = getBalSolved();
+      const alreadyDone = !!solvedMap[currentEq.id];
+      document.getElementById('bal-eq-id').textContent = `Reactivo ${currentEq.id.toUpperCase()} ${alreadyDone ? '✓ (Ya resuelta antes)' : ''}`;
+      document.getElementById('bal-rxn-badge').textContent = currentEq.type;
+
+      const hintBox = document.getElementById('bal-hint-box');
+      hintBox.style.display = 'none';
+      hintBox.innerHTML = `<strong>Estrategia (${currentEq.type}):</strong> ${TYPE_HINTS[currentEq.type]}`;
+
+      const fbBox = document.getElementById('bal-fb-box');
+      fbBox.style.display = 'none';
+      fbBox.className = 'feedback-box';
+
+      renderEquationStage();
+      updateLiveAtomTable();
+    }
+
+    function renderEquationStage() {
+      const stage = document.getElementById('bal-eq-stage');
+      let html = '';
+      let inputIdx = 0;
+
+      currentEq.reactants.forEach((r, idx) => {
+        if (idx > 0) html += `<span class="op-symbol">+</span>`;
+        html += `
+          <div class="term-group">
+            <input type="number" min="1" max="12" class="coeff-box" id="c-in-${inputIdx}" placeholder="1" oninput="updateLiveAtomTable()" onkeydown="if(event.key==='Enter') verifyEquationBalance()">
+            <span class="chem-species">${formatFormulaHTML(r)}</span>
+          </div>
+        `;
+        inputIdx++;
+      });
+
+      html += `<span class="arrow-symbol">→</span>`;
+
+      currentEq.products.forEach((p, idx) => {
+        if (idx > 0) html += `<span class="op-symbol">+</span>`;
+        html += `
+          <div class="term-group">
+            <input type="number" min="1" max="12" class="coeff-box" id="c-in-${inputIdx}" placeholder="1" oninput="updateLiveAtomTable()" onkeydown="if(event.key==='Enter') verifyEquationBalance()">
+            <span class="chem-species">${formatFormulaHTML(p)}</span>
+          </div>
+        `;
+        inputIdx++;
+      });
+
+      stage.innerHTML = html;
+    }
+
+    function getUserCoefficients() {
+      const totalTerms = currentEq.reactants.length + currentEq.products.length;
+      const arr = [];
+      for (let i = 0; i < totalTerms; i++) {
+        const raw = document.getElementById(`c-in-${i}`).value.trim();
+        // Si el alumno deja el cuadro vacío se interpreta visualmente como 1 en el conteo en vivo
+        const val = raw === '' ? 1 : parseInt(raw, 10);
+        arr.push(isNaN(val) ? 0 : val);
+      }
+      return arr;
+    }
+
+    function clearCoefficients() {
+      const totalTerms = currentEq.reactants.length + currentEq.products.length;
+      for (let i = 0; i < totalTerms; i++) {
+        document.getElementById(`c-in-${i}`).value = '';
+      }
+      document.getElementById('bal-fb-box').style.display = 'none';
+      updateLiveAtomTable();
+    }
+
+    function toggleLiveTable() {
+      const chk = document.getElementById('toggle-live-table').checked;
+      document.getElementById('live-table-wrap').style.display = chk ? 'block' : 'none';
+    }
+
+    function toggleBalHint() {
+      const el = document.getElementById('bal-hint-box');
+      el.style.display = el.style.display === 'block' ? 'none' : 'block';
+    }
+
+    function updateLiveAtomTable() {
+      if (!currentEq) return;
+      const coeffs = getUserCoefficients();
+      const rAtoms = {};
+      const pAtoms = {};
+      const elementsSet = new Set();
+
+      let idx = 0;
+      currentEq.reactants.forEach(r => {
+        const c = coeffs[idx++];
+        const map = countAtomsInFormula(r);
+        for (const el in map) {
+          elementsSet.add(el);
+          rAtoms[el] = (rAtoms[el] || 0) + map[el] * c;
+        }
+      });
+
+      currentEq.products.forEach(p => {
+        const c = coeffs[idx++];
+        const map = countAtomsInFormula(p);
+        for (const el in map) {
+          elementsSet.add(el);
+          pAtoms[el] = (pAtoms[el] || 0) + map[el] * c;
+        }
+      });
+
+      const tbody = document.getElementById('atom-table-body');
+      let rows = '';
+      elementsSet.forEach(el => {
+        const rc = rAtoms[el] || 0;
+        const pc = pAtoms[el] || 0;
+        const eqOk = rc === pc && rc > 0;
+        rows += `
+          <tr>
+            <td><strong>${el}</strong></td>
+            <td>${rc}</td>
+            <td>${pc}</td>
+            <td class="${eqOk ? 'status-ok' : 'status-diff'}">${eqOk ? '✓ Balanceado' : '✗ Desbalanceado'}</td>
+          </tr>
+        `;
+      });
+      tbody.innerHTML = rows;
+    }
+
+    function gcd(a, b) {
+      return b === 0 ? a : gcd(b, a % b);
+    }
+
+    function verifyEquationBalance() {
+      const fb = document.getElementById('bal-fb-box');
+      const coeffs = getUserCoefficients();
+
+      if (coeffs.some(c => c < 1 || c > 12 || !Number.isInteger(c))) {
+        fb.className = 'feedback-box error';
+        fb.innerHTML = '⚠️ Todos los coeficientes deben ser números enteros entre <strong>1 y 12</strong> (si el coeficiente es 1, puedes escribir 1 o dejarlo vacío).';
+        return;
+      }
+
+      // Check atom conservation
+      const rAtoms = {};
+      const pAtoms = {};
+      const elementsSet = new Set();
+      let idx = 0;
+      currentEq.reactants.forEach(r => {
+        const c = coeffs[idx++];
+        const map = countAtomsInFormula(r);
+        for (const el in map) {
+          elementsSet.add(el);
+          rAtoms[el] = (rAtoms[el] || 0) + map[el] * c;
+        }
+      });
+      currentEq.products.forEach(p => {
+        const c = coeffs[idx++];
+        const map = countAtomsInFormula(p);
+        for (const el in map) {
+          elementsSet.add(el);
+          pAtoms[el] = (pAtoms[el] || 0) + map[el] * c;
+        }
+      });
+
+      let allBalanced = true;
+      elementsSet.forEach(el => {
+        if ((rAtoms[el] || 0) !== (pAtoms[el] || 0)) allBalanced = false;
+      });
+
+      if (!allBalanced) {
+        fb.className = 'feedback-box error';
+        fb.innerHTML = '❌ <strong>La ecuación aún no está balanceada.</strong> Revisa la tabla de conteo de átomos: la cantidad de átomos de cada elemento debe ser igual en reactivos y productos.';
+        return;
+      }
+
+      // Check minimal integer ratio (coprime)
+      let g = 0;
+      coeffs.forEach(c => { g = gcd(g, c); });
+      if (g > 1) {
+        fb.className = 'feedback-box error';
+        fb.innerHTML = `⚠️ <strong>Los átomos están balanceados, pero los coeficientes no son los mínimos enteros.</strong> Divide todos tus coeficientes entre <strong>${g}</strong> para simplificarlos.`;
+        return;
+      }
+
+      // Correct!
+      if (!currentSolvedFlag) {
+        sessionSolvedCount++;
+        document.getElementById('bal-session-score').textContent = sessionSolvedCount;
+        currentSolvedFlag = true;
+      }
+      saveBalSolved(currentEq.id);
+
+      fb.className = 'feedback-box success';
+      fb.innerHTML = `✅ <strong>¡Excelente!</strong> Has balanceado correctamente la reacción de <strong>${currentEq.type}</strong> con los coeficientes mínimos enteros (${coeffs.join(', ')}). Pulsa <em>"Siguiente ecuación →"</em> para practicar otra.`;
+    }
+
+    updateBalProgress();
+    nextEquation();
+  </script>
+</body>
+</html>
